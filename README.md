@@ -1,2 +1,99 @@
-# medassist-ar
-MedAssist AR is a mobile-first augmented reality healthcare application that identifies medicines by scanning their packaging using barcode recognition, OCR, and computer vision. It provides accessible medication information, visual safety guidance, multilingual support, and interactive AR experiences using React, Three.js, and web technologies.
+# MedAssist AR
+
+MedAssist AR is a mobile-first healthcare information application that allows
+users to scan medicine packaging using their smartphone camera, recognize
+product information using barcode scanning and OCR, and display structured
+medication information through an augmented visual interface.
+
+> **Educational prototype only.** MedAssist AR must never diagnose users,
+> prescribe medication, or invent dosage recommendations. Always follow your
+> doctor or pharmacist and the official medicine leaflet.
+
+## Status
+
+PROMPT 01 — project initialization and architecture. The application shell,
+routing and placeholder pages are in place; scanner, OCR, AR, reminders and
+settings features arrive in later prompts and are clearly marked as
+placeholders.
+
+## Tech stack
+
+- React, Vite, TypeScript (strict)
+- Tailwind CSS
+- React Router
+- Lucide React
+- ESLint, Prettier
+- Vitest, React Testing Library
+
+## Getting started
+
+Requirements: Node.js 20+ (developed on Node 24) and npm.
+
+```bash
+git clone https://github.com/bajoshoes0-ux/medassist-ar.git
+cd medassist-ar
+npm install
+npm run dev
+```
+
+Then open the URL printed by Vite (default: http://localhost:5173).
+
+## Scripts
+
+| Command                | Description                               |
+| ---------------------- | ----------------------------------------- |
+| `npm run dev`          | Start the Vite development server         |
+| `npm run build`        | Typecheck (`tsc -b`) and production build |
+| `npm run preview`      | Preview the production build locally      |
+| `npm run lint`         | Run ESLint                                |
+| `npm run test`         | Run Vitest once                           |
+| `npm run test:watch`   | Run Vitest in watch mode                  |
+| `npm run format`       | Format with Prettier                      |
+| `npm run format:check` | Check formatting with Prettier            |
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and adjust as needed:
+
+```bash
+cp .env.example .env.local
+```
+
+Only `VITE_*` variables are exposed to the browser and they are public —
+never put secrets, API keys or tokens in them.
+
+## Project structure
+
+```text
+medassist-ar/
+├── public/
+│   ├── images/
+│   └── icons/
+├── src/
+│   ├── app/            # App, router, route metadata
+│   ├── assets/
+│   ├── components/
+│   │   ├── ui/         # Reusable primitives
+│   │   ├── layout/     # Application shell
+│   │   └── shared/     # Cross-feature components
+│   ├── features/
+│   │   ├── dashboard/
+│   │   ├── scanner/
+│   │   ├── medicines/
+│   │   ├── ar/
+│   │   ├── reminders/
+│   │   └── settings/
+│   ├── hooks/
+│   ├── services/       # Typed env/config access
+│   ├── types/          # Domain types
+│   ├── utils/
+│   ├── styles/         # Global CSS + Tailwind theme
+│   └── main.tsx
+├── docs/
+│   └── ARCHITECTURE.md
+├── .env.example
+├── index.html
+└── package.json
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture notes.
