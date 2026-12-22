@@ -83,34 +83,34 @@ describe('DashboardPage', () => {
 
     for (const scan of getDemoRecentScans(4)) {
       expect(
-        within(section).getByRole('heading', { name: scan.medicine.name }),
+        within(section).getByRole('heading', { name: scan.medicine.brandName }),
       ).toBeInTheDocument();
       expect(within(section).getByText(new RegExp(scan.medicine.manufacturer))).toBeInTheDocument();
       expect(within(section).getByText(formatDemoScanDate(scan.scannedAt))).toBeInTheDocument();
       expect(within(section).getAllByText(demoStatusLabel(scan.status)).length).toBeGreaterThan(0);
       expect(
         within(section).getByRole('link', {
-          name: new RegExp(`open details for ${scan.medicine.name}`, 'i'),
+          name: new RegExp(`open details for ${scan.medicine.brandName}`, 'i'),
         }),
       ).toHaveAttribute('href', `/medicines/${scan.medicine.id}`);
     }
   });
 
-  it('opening a recent scan shows its demo detail page', () => {
+  it('opening a recent scan shows its demo detail page', async () => {
     renderDashboard();
     const [first] = getDemoRecentScans(1);
 
     fireEvent.click(
       screen.getByRole('link', {
-        name: new RegExp(`open details for ${first.medicine.name}`, 'i'),
+        name: new RegExp(`open details for ${first.medicine.brandName}`, 'i'),
       }),
     );
 
     expect(
-      screen.getByRole('heading', { level: 1, name: first.medicine.name }),
+      await screen.findByRole('heading', { level: 1, name: first.medicine.brandName }),
     ).toBeInTheDocument();
     expect(screen.getAllByText(/demonstration data/i).length).toBeGreaterThan(0);
-    expect(screen.getByText(first.medicine.manufacturer)).toBeInTheDocument();
+    expect(screen.getAllByText(new RegExp(first.medicine.manufacturer)).length).toBeGreaterThan(0);
     expect(screen.getByText(formatDemoScanDate(first.scannedAt))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to my medicines/i })).toHaveAttribute(
       'href',
@@ -149,7 +149,7 @@ describe('DashboardPage', () => {
 });
 
 describe('MedicineDetailPage demo integration', () => {
-  it('unknown id keeps the honest no-data state', () => {
+  it('unknown id keeps the honest no-data state', async () => {
     render(
       <MemoryRouter initialEntries={['/medicines/unknown-xyz']}>
         <Routes>
@@ -158,8 +158,9 @@ describe('MedicineDetailPage demo integration', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('heading', { name: 'Medicine details' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Medicine details' })).toBeInTheDocument();
+    expect(await screen.findByText(/unknown medicine/i)).toBeInTheDocument();
     expect(screen.getByText('unknown-xyz')).toBeInTheDocument();
-    expect(screen.getByText(/no medicine data yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/no medicine data exists for this id/i)).toBeInTheDocument();
   });
 });

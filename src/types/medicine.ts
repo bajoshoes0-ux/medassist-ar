@@ -1,18 +1,53 @@
 /**
- * Domain types for structured medication information.
+ * Domain types for structured medication information (PROMPT 05).
  *
- * These describe data the application will display in later phases.
- * They intentionally contain no dosage recommendation logic: MedAssist AR
- * is an educational prototype and never prescribes or invents dosage.
+ * These types describe data the application displays. They intentionally
+ * contain no dosage recommendation logic: MedAssist AR is an educational
+ * prototype and never diagnoses, prescribes, or invents dosage.
+ *
+ * Safety rules encoded in the model:
+ * - `warnings` and `storageInstructions` may only be presented as fact for
+ *   records whose `verificationStatus` is `"verified"`. Demo and unverified
+ *   records must show an explicit "not verified" state instead.
+ * - Optional fields (`strength`, `barcode`, `description`, `sourceUrl`,
+ *   `lastVerifiedAt`) are never inferred when absent — the UI shows
+ *   "Not available" rather than guessing.
  */
+
+/** How much trust the UI may place in a medicine record. */
+export type VerificationStatus = 'verified' | 'demo' | 'unverified';
+
 export interface Medicine {
   id: string;
-  name: string;
-  activeIngredient?: string;
-  form?: string;
+  /** Product/brand name as printed on the packaging. */
+  brandName: string;
+  /** Generic (INN-style) name of the medicine. */
+  genericName: string;
+  manufacturer: string;
+  activeIngredients: string[];
+  /** Dosage form, e.g. "Tablet", "Capsule", "Syrup", "Cream", "Drops". */
+  form: string;
+  /** Strength as printed on the packaging, when known. Never inferred. */
   strength?: string;
-  manufacturer?: string;
+  /** Barcode value (e.g. EAN-13) printed on the packaging, when known. */
   barcode?: string;
+  /** Neutral, sourced description. Never dosage or usage instructions. */
+  description?: string;
+  /**
+   * Safety warnings from a verified source. Empty unless verified —
+   * demo/unverified records must never carry invented warnings.
+   */
+  warnings: string[];
+  /** Storage instructions from a verified source. Empty unless verified. */
+  storageInstructions: string[];
+  /** Human-readable attribution for this record's data. */
+  sourceName: string;
+  sourceUrl?: string;
+  /** ISO date (yyyy-mm-dd) the record was last checked against its source. */
+  lastVerifiedAt?: string;
+  verificationStatus: VerificationStatus;
+  /** Whether the user saved this medicine (dashboard statistic). */
+  saved?: boolean;
 }
 
 export type RecognitionSource = 'barcode' | 'ocr' | 'manual';

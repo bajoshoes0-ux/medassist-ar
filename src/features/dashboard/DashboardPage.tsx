@@ -183,9 +183,9 @@ export function DashboardPage() {
                       <Pill aria-hidden="true" className="h-6 w-6" />
                     </span>
                     <div className="min-w-0 flex-1 basis-40">
-                      <h3 className="type-h3">{scan.medicine.name}</h3>
+                      <h3 className="type-h3">{scan.medicine.brandName}</h3>
                       <p className="type-body-sm text-text-secondary-strong">
-                        {scan.medicine.manufacturer} · Scanned{' '}
+                        {scan.medicine.genericName} · {scan.medicine.manufacturer} · Scanned{' '}
                         <time dateTime={scan.scannedAt}>{formatDemoScanDate(scan.scannedAt)}</time>
                       </p>
                     </div>
@@ -203,7 +203,7 @@ export function DashboardPage() {
                     </Badge>
                     <Link
                       to={`/medicines/${scan.medicine.id}`}
-                      aria-label={`Open details for ${scan.medicine.name}`}
+                      aria-label={`Open details for ${scan.medicine.brandName}`}
                       className={cn(linkButtonBase, linkButtonSecondary, 'px-4')}
                     >
                       Details

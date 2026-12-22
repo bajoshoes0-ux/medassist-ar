@@ -69,8 +69,9 @@ describe('App layout and navigation', () => {
     renderAt('/medicines/abc-123');
 
     expect(await screen.findByRole('heading', { name: 'Medicine details' })).toBeInTheDocument();
+    expect(await screen.findByText(/unknown medicine/i)).toBeInTheDocument();
     expect(screen.getByText('abc-123')).toBeInTheDocument();
-    expect(screen.getByText(/no medicine data yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/no medicine data exists for this id/i)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to my medicines/i })).toHaveAttribute(
       'href',
       '/medicines',

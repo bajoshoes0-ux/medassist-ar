@@ -1,31 +1,25 @@
 /**
  * DEMO DATA ONLY — replace with API/service data.
  *
- * This module is the single, clearly separated source of demonstration
- * data for the dashboard (PROMPT 04). Nothing here is real user data:
- * names, manufacturers, scan dates, statuses, saved flags and reminders
- * are fictional examples so the interface can be reviewed before the
- * scanner, medicines and reminders features are connected.
+ * Dashboard demonstration data (PROMPT 04), reconciled with the medicine
+ * catalog in PROMPT 05: scans and reminders reference the fictitious
+ * catalog records in `demoMedicines.ts` by id, so there is exactly one
+ * definition of each demo medicine and recent-scan detail links resolve
+ * to catalog records. Nothing here is real user data.
  *
  * It deliberately contains no dosage or usage instructions. MedAssist AR
  * is an educational prototype and never diagnoses, prescribes medication,
  * or invents dosage recommendations.
  */
 import type { Medicine } from '../../types/medicine';
+import { demoMedicines } from './demoMedicines';
 
 export type DemoIdentificationStatus = 'identified' | 'needs-review';
 
-export interface DemoMedicine extends Medicine {
-  /** Always true: marks every record as demonstration data. */
-  isDemo: true;
-  manufacturer: string;
-  form: string;
-  saved: boolean;
-}
-
 export interface DemoScan {
   id: string;
-  medicine: DemoMedicine;
+  /** Catalog record this demo scan recognised (see demoMedicines.ts). */
+  medicine: Medicine;
   /** ISO date (yyyy-mm-dd) the demo scan was recorded. */
   scannedAt: string;
   status: DemoIdentificationStatus;
@@ -39,50 +33,7 @@ export interface DemoReminder {
   isDemo: true;
 }
 
-const demoMedicines: DemoMedicine[] = [
-  {
-    id: 'demo-paracetamol-tablets',
-    name: 'Paracetamol tablets',
-    form: 'Tablets',
-    manufacturer: 'NovaCare Laboratories',
-    saved: true,
-    isDemo: true,
-  },
-  {
-    id: 'demo-ibuprofen-tablets',
-    name: 'Ibuprofen tablets',
-    form: 'Tablets',
-    manufacturer: 'Atlas Generics',
-    saved: true,
-    isDemo: true,
-  },
-  {
-    id: 'demo-cetirizine-tablets',
-    name: 'Cetirizine tablets',
-    form: 'Tablets',
-    manufacturer: 'MediGen Health',
-    saved: false,
-    isDemo: true,
-  },
-  {
-    id: 'demo-omeprazole-capsules',
-    name: 'Omeprazole capsules',
-    form: 'Capsules',
-    manufacturer: 'CarePlus Pharma',
-    saved: true,
-    isDemo: true,
-  },
-  {
-    id: 'demo-vitamin-d-tablets',
-    name: 'Vitamin D tablets',
-    form: 'Tablets',
-    manufacturer: 'NovaCare Laboratories',
-    saved: false,
-    isDemo: true,
-  },
-];
-
-function medicineById(id: string): DemoMedicine {
+function medicineById(id: string): Medicine {
   const medicine = demoMedicines.find((candidate) => candidate.id === id);
   if (!medicine) throw new Error(`Unknown demo medicine: ${id}`);
   return medicine;
@@ -176,9 +127,9 @@ export interface DemoStats {
 }
 
 /**
- * Dashboard statistics derived from the demo dataset above, so the
- * numbers always agree with the recent-scans list. Demonstration data
- * only — real user data is not connected yet.
+ * Dashboard statistics derived from the demo dataset, so the numbers
+ * always agree with the recent-scans list and the catalog `saved` flags.
+ * Demonstration data only — real user data is not connected yet.
  */
 export function getDemoStats(): DemoStats {
   return {

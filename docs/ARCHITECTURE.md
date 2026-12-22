@@ -1,8 +1,7 @@
-# MedAssist AR — Architecture (PROMPT 01–04)
+# MedAssist AR — Architecture (PROMPT 01–05)
 
-This document describes only what is implemented in PROMPT 01–04. Scanner, OCR,
-AR, medicines, reminders and settings behaviour are placeholders for later
-prompts.
+This document describes only what is implemented in PROMPT 01–05. Scanner, OCR,
+AR, reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
 
@@ -26,10 +25,10 @@ src/
   features/     One folder per product area, each owning its page
     dashboard/  scanner/  medicines/ (+ detail)  ar/  reminders/  settings/
     design-system/  Live showcase page at /design-system (kept route)
-  data/demo/    Demonstration data only (dashboard recent scans + stats)
+  data/demo/    Demonstration data only (demo catalog, dashboard scans + stats)
   hooks/        Reusable React hooks (useOnlineStatus)
-  services/     External-facing configuration (typed env access)
-  types/        Domain types (Medicine, RecognitionResult)
+  services/     MedicineService abstraction + typed env access
+  types/        Domain types (Medicine, VerificationStatus, RecognitionResult)
   utils/        Pure helpers (cn)
   styles/       Global CSS and Tailwind theme tokens
   test/         Test setup
@@ -104,9 +103,10 @@ document title updates per route.
 
 Route pages are code-split with `React.lazy`; while a chunk loads, the
 shell and navigation stay visible and `PageLoading` shows a
-Skeleton + spinner status. `/medicines/:id` shows the demonstration
-record when the id matches the demo dataset (labelled as demonstration
-data), and otherwise states honestly that no medicine data exists yet.
+Skeleton + spinner status. `/medicines` is the searchable catalog and
+`/medicines/:id` shows one record's structured detail; unknown ids get a
+clear unknown-product state with catalog/scan actions, and no
+information is invented for them.
 The not-found page renders inside the layout with a link back to the
 dashboard.
 
@@ -119,15 +119,51 @@ Medicines, AR Guide, Reminders), recent scans, safety information
 (verify the physical packaging; consult a qualified healthcare
 professional or pharmacist when uncertain) and activity statistics.
 
-All example content comes from one separated module,
-`src/data/demo/demoData.ts`, headed "DEMO DATA ONLY — replace with
-API/service data". Records carry `isDemo: true`, UI sections are
-labelled "Demonstration data", and statistics are derived from the
-demo dataset by selectors (`getDemoRecentScans`, `getDemoStats`,
-`getDemoScanByMedicineId`) so numbers always agree with the lists.
+Dashboard example content comes from `src/data/demo/demoData.ts`,
+headed "DEMO DATA ONLY — replace with API/service data". Since PROMPT 05
+its scans and reminders reference the catalog records in
+`src/data/demo/demoMedicines.ts` by id — one definition per demo
+medicine — and statistics are derived by selectors
+(`getDemoRecentScans`, `getDemoStats`, `getDemoScanByMedicineId`) from
+the scans, the catalog `saved` flags and the reminders, so numbers
+always agree with the lists (8 scans, 3 saved, 2 active reminders).
 Demo data contains no dosage or usage instructions and must never be
-mistaken for real user data; production features will read from
-services instead of this module.
+mistaken for real user data.
+
+## Medicine catalog & data model (PROMPT 05)
+
+`src/types/medicine.ts` defines `Medicine` (id, brandName, genericName,
+manufacturer, activeIngredients, form, optional strength/barcode/
+description, warnings, storageInstructions, sourceName, optional
+sourceUrl/lastVerifiedAt, `verificationStatus: "verified" | "demo" |
+"unverified"`, optional saved flag). Safety invariants: warnings and
+storage instructions are presented as fact only for `verified` records —
+demo/unverified records show "not verified for this record — check
+packaging / ask a pharmacist"; absent optional fields show
+"Not available" and are never inferred.
+
+The demo dataset (`src/data/demo/demoMedicines.ts`) holds 10 fictitious
+records (Tablet, Capsule, Syrup, Cream, Drops, Gel) with invented brand
+names/manufacturers, `verificationStatus: "demo"`, empty
+warnings/storage, and demo EAN-13 barcodes (GS1 restricted-circulation
+prefix 200, valid check digits) on 8 of 10 records for later scanner
+lookup — example: `2001000000012` (ParaNova).
+
+UI depends on the `MedicineService` interface
+(`src/services/medicineService.ts`): `listMedicines`, `searchMedicines`
+(query + form), `getMedicineById`, `getMedicineByBarcode`, `listForms`,
+all async. `DemoMedicineService` serves the demo dataset with an
+injectable simulated delay (120 ms default, 0 in tests) and is
+replaceable by an API/Supabase implementation without page changes.
+Search is the pure `filterMedicines` function: case-insensitive, trimmed,
+partial matching over brand, generic and active ingredients, combined
+with an exact form filter; an empty query returns everything.
+
+The catalog page shows a demonstration-data notice, `SearchInput`, a
+form `Dropdown` ("All forms" + distinct forms), an aria-live results
+count, skeleton loading cards, an empty state with a clear action, and
+an error alert with retry. Cards and the detail page always show Demo
+labelling and the verification-status badge.
 
 ## Design system (PROMPT 02)
 

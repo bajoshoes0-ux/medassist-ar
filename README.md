@@ -11,19 +11,34 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 04 — dashboard, on the PROMPT 03 responsive layout/navigation and
-the PROMPT 02 design system (light teal palette, Inter typography, 15
-reusable accessible components). The dashboard (`/`) has a welcome
-section, a scanner hero card, quick actions, recent scans, safety
-information and activity statistics. Recent scans and statistics use
-clearly labelled **demonstration data** from `src/data/demo/demoData.ts`
-(fictional examples, separated from production data; real user data is
-not connected yet), and each demo scan opens its demo detail page at
-`/medicines/:id`. Desktop gets a left sidebar + top header; mobile and
+PROMPT 05 — medicine catalog & data models, on the PROMPT 04 dashboard,
+the PROMPT 03 responsive layout/navigation and the PROMPT 02 design
+system (light teal palette, Inter typography, 15 reusable accessible
+components). The dashboard (`/`) has a welcome section, a scanner hero
+card, quick actions, recent scans, safety information and activity
+statistics. My Medicines (`/medicines`) is now a searchable catalog:
+search by brand name, generic name or active ingredient (case-insensitive,
+partial), filter by form, and open any record at `/medicines/:id` for
+structured detail with source attribution and verification status.
+
+All medicine records are currently **fictitious demonstration data**
+(`src/data/demo/demoMedicines.ts`): invented brand names and
+manufacturers, every record marked “Demo”, no warnings or storage
+instructions (the detail page states honestly that they are not verified
+for the record), and no dosage or usage instructions. Dashboard recent
+scans reference the same catalog records, so detail links always resolve.
+Data reaches the UI through a `MedicineService` abstraction
+(`src/services/medicineService.ts`) that a real API/Supabase service can
+replace later. Desktop gets a left sidebar + top header; mobile and
 tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
-Scanner, OCR, AR, medicines, reminders and settings features arrive in
-later prompts and are clearly marked as placeholders.
+Scanner, OCR, AR, reminders and settings features arrive in later
+prompts and are clearly marked as placeholders.
+
+Example demo barcode for manual testing (ParaNova, fictitious):
+`2001000000012` — a valid-format EAN-13 in the GS1 restricted-circulation
+range, resolvable through the service's barcode lookup for the later
+scanner.
 
 Routes to try: `/`, `/scanner`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
@@ -98,7 +113,8 @@ medassist-ar/
 │   │   ├── reminders/
 │   │   └── settings/
 │   ├── hooks/
-│   ├── services/       # Typed env/config access
+│   ├── services/       # MedicineService + typed env/config access
+│   ├── data/demo/      # Fictitious demo catalog + dashboard demo data
 │   ├── types/          # Domain types
 │   ├── utils/
 │   ├── styles/         # Global CSS + Tailwind theme

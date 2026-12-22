@@ -1,1 +1,6 @@
-export type { Medicine, RecognitionResult, RecognitionSource } from './medicine';
+export type {
+  Medicine,
+  RecognitionResult,
+  RecognitionSource,
+  VerificationStatus,
+} from './medicine';
