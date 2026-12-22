@@ -142,8 +142,8 @@ function MedicineDetails({ medicine }: { medicine: Medicine }) {
           </Link>
         </nav>
         <p className="type-body-sm text-text-secondary-strong">
-          “View in AR” opens the AR experience for this record. The AR view is still a placeholder
-          and arrives in a later step.
+          “View in AR” opens the AR experience with this record selected. The overlays show this
+          record only — the camera there does not identify packaging.
         </p>
       </header>
 

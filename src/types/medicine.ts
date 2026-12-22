@@ -48,6 +48,13 @@ export interface Medicine {
   verificationStatus: VerificationStatus;
   /** Whether the user saved this medicine (dashboard statistic). */
   saved?: boolean;
+  /**
+   * Optional http(s) URL of a 3D packaging model (GLB/USDZ) for future AR
+   * renderers (PROMPT 10 extension points). Absent on every demo record;
+   * 3D viewers may only be offered when this is present AND the device
+   * supports them. Never inferred.
+   */
+  modelUrl?: string;
 }
 
 export type RecognitionSource = 'barcode' | 'ocr' | 'manual';

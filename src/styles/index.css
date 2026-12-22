@@ -73,6 +73,38 @@
      base layer below neutralise it for users who prefer less motion. */
   --animate-scan-line: scan-line 2.4s ease-in-out infinite;
 
+  /* AR overlay motion (PROMPT 10): subtle marker pulse + card rise.
+     Applied via motion-safe: variants, and the base-layer reduced-motion
+     rules below neutralise them for users who prefer less motion. */
+  --animate-ar-marker: ar-marker 2.8s ease-in-out infinite;
+  --animate-ar-card: ar-card 0.22s ease-out;
+
+  /* Shadow-only pulse: markers never move, so tap targets stay stable. */
+  @keyframes ar-marker {
+    0%,
+    100% {
+      box-shadow:
+        0 2px 8px rgb(36 59 58 / 0.1),
+        0 0 0 0 rgb(42 157 143 / 0.35);
+    }
+    50% {
+      box-shadow:
+        0 2px 8px rgb(36 59 58 / 0.1),
+        0 0 0 7px rgb(42 157 143 / 0);
+    }
+  }
+
+  @keyframes ar-card {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   @keyframes scan-line {
     0%,
     100% {

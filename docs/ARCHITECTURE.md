@@ -1,7 +1,7 @@
-# MedAssist AR — Architecture (PROMPT 01–09)
+# MedAssist AR — Architecture (PROMPT 01–10)
 
-This document describes only what is implemented in PROMPT 01–09. AR,
-reminders and settings behaviour are placeholders for later prompts.
+This document describes only what is implemented in PROMPT 01–10.
+Reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
 
@@ -379,11 +379,85 @@ unknown-id and back-navigation behaviour. Reusable components in
 Layout: single column on mobile, two-column card grid on desktop
 (`lg:grid-cols-2`), sane heading order (one `h1`, section `h2`s),
 icons paired with text. Actions: back to catalog, scan another
-medicine, and “View in AR” → `/ar?medicine=<id>` (decision: include the
-link now; it lands on the AR placeholder until the AR prompt reads the
-query parameter). General safety guidance states the app does not
+medicine, and “View in AR” → `/ar?medicine=<id>`, which the PROMPT 10
+AR page reads to preselect that record. General safety guidance states the app does not
 diagnose, prescribe, recommend dosage or advise starting/stopping, and
 cannot say whether a medicine is safe for a person; symptoms after
 taking a medicine are referred to professionals without any causation
 claim. Tests use verified/demo/unverified/missing-field/unknown/
 loading fixtures (`MedicineDetailPage.test.tsx`).
+
+## Interactive medicine AR experience (PROMPT 10)
+
+`/ar` (`src/features/ar/ArPage.tsx`, lazy route) replaces the AR
+placeholder with camera-based **2D overlays**. It is not VR and not
+spatial AR: no detection, tracking or lock-on, and the camera does not
+identify packaging in this view (that is the Scanner's job). The
+selected catalog record is the only source of overlay information, and
+an honesty label on the page says so.
+
+Layers in `src/features/ar/`:
+
+- `arCapability.ts` — detection only, never starts anything: camera
+  (`getUserMedia` + secure context, with distinct
+  available/insecure/no-media-devices reasons), WebXR presence plus an
+  async `isSessionSupported('immersive-ar')` probe (null = unknown,
+  never rejects), and platform hints (Android Scene Viewer, iOS AR
+  Quick Look, registered `<model-viewer>`). Environment is injectable
+  for mocked-navigator tests. `medicineModelUrl()` accepts only
+  http(s) model URLs; demo records have none.
+- `overlayRenderer.ts` — the renderer/overlay interface
+  (`ArOverlayRenderer.availability(capabilities, medicine)`), the
+  current `Overlay2DRenderer`, and documented extension points
+  (Three.js/GLB scene, `<model-viewer>`, Scene Viewer, Quick Look,
+  WebXR immersive-ar). No heavy dependency is installed. A future
+  renderer may only be offered when the device supports it AND the
+  record carries `medicine.modelUrl` (new optional field on `Medicine`,
+  absent on every demo record); otherwise availability reports
+  “3D model not available for this record” and the UI shows that in a
+  small expandable capability panel. `buildOverlayMarkers(medicine)`
+  derives the four marker cards (Ingredients, Warnings, Storage,
+  Details/Source) exclusively from the record, reusing the PROMPT 09
+  verified-only warnings/storage rules and honest-absence wording.
+- `useArCamera.ts` — stream ownership only (no decoding, no per-frame
+  JS): idle → requesting → active, with distinct denied / no-camera /
+  insecure / busy / error states. Rear camera preferred
+  (`facingMode: {ideal: 'environment'}`, no audio). Tracks stop and the
+  video source clears on stop/Close AR, on unmount (leaving the route)
+  and on `visibilitychange` to hidden; a generation counter shuts down
+  a stream that resolves after stop/unmount. `getUserMedia` and the
+  support check are injectable for tests.
+- `Overlay2D.tsx` — the stage: live `<video>` backdrop or the neutral
+  illustrated preview stage labelled “Camera off — preview mode” (the
+  non-AR fallback; markers/cards identical and interactive), a dashed
+  scanning frame (visual guide only), product label (brand + generic +
+  `VerificationBadge` + demo badge), and soft-teal ≥44px markers
+  anchored to the stage edges. One translucent, backdrop-blurred card
+  at a time (bottom sheet on mobile, safe-area aware,
+  portrait/landscape), `aria-expanded`/`aria-pressed`, focus moves to
+  the card close button and returns to the marker on close/Escape.
+  Subtle marker/card animations use `motion-safe:` variants and the
+  global reduced-motion rules.
+- `ArPage.tsx` — selection via `MedicineService.listMedicines()`
+  (search + record buttons with demo badges, `?medicine=<id>`
+  preselection synced back to the URL on change, honest no-selection
+  and unknown-id states with browse/scan actions), permission
+  explanation before “Activate camera”, Close AR (stops stream,
+  returns focus to the selector, offers reopen preview / return to
+  details), expandable details panel (key facts + `SourceLabel` +
+  “Return to medicine details” → `/medicines/:id`), capability panel,
+  and the educational disclaimer.
+
+Performance: the AR route chunk contains no Tesseract/ZXing (verified
+against the production build); rendering is the video element plus CSS
+transforms/opacity — no per-frame JavaScript. Safety: overlays never
+annotate the camera image, never invent warnings/ingredients, and give
+no dosage, diagnosis, start/stop or “safe for you” claims; demo
+records remain fictitious with uncertainty visible. Tests mock
+mediaDevices/navigator (`ArPage.test.tsx`, `useArCamera.test.tsx`,
+`arCapability.test.ts`): selection + query preselect, marker
+open/close with record-only cards, demo uncertainty, details/return
+link, Close AR stopping mocked tracks, denied/no-camera/insecure/busy
+fallback interactivity, capability detection, no-selection and
+unknown-query states. Real phone camera behaviour needs HTTPS (or
+localhost) and is verified manually per the README phone steps.

@@ -11,8 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 09 — verified medicine information & safety details, on the
-PROMPT 08 medicine identification & matching engine, the PROMPT 07
+PROMPT 10 — interactive medicine AR experience, on the
+PROMPT 09 verified medicine information & safety details, the PROMPT 08 medicine identification & matching engine, the PROMPT 07
 OCR medicine packaging recognition, the PROMPT 06
 smartphone camera & barcode scanner, the PROMPT 05
 medicine catalog, the PROMPT 04 dashboard,
@@ -36,7 +36,7 @@ Data reaches the UI through a `MedicineService` abstraction
 replace later. Desktop gets a left sidebar + top header; mobile and
 tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
-AR, reminders and settings features arrive in later prompts and are
+Reminders and settings features arrive in later prompts and are
 clearly marked as placeholders.
 
 ## Barcode scanner (`/scanner`)
@@ -193,11 +193,70 @@ Source-transparency rules, enforced by the components and tests:
 - The page gives no dosage recommendation, no start/stop advice and no
   diagnosis, and cannot say whether a medicine is safe for you.
 - Actions: back to catalog, scan another medicine, and “View in AR”
-  (`/ar?medicine=<id>`), which currently lands on the AR placeholder
-  until the AR prompt implements it.
+  (`/ar?medicine=<id>`), which opens the AR experience with that record
+  preselected.
+
+## AR experience (`/ar`, `/ar?medicine=<id>`)
+
+A camera-based **2D overlay** experience: information markers over the
+live camera view, or over a neutral preview stage when the camera is
+off. It is not VR and not spatial AR — there is **no detection,
+tracking or lock-on**, and the camera is **not identifying packaging**
+in this view (identification happens in the Scanner). The overlays show
+the **selected catalog record only**.
+
+- **Selection:** search/select any catalog record (demo badges shown),
+  or arrive preselected via “View in AR” (`/ar?medicine=<id>`).
+  Changing the selection updates the overlays. No selection and unknown
+  ids get honest prompts with browse/scan actions — nothing is invented.
+- **Camera:** permission is explained before it is requested; the rear
+  camera is preferred; the stage is immersive within the layout with a
+  visual scanning frame (a guide only). **Close AR** stops the stream
+  and returns to the selection/details. Denied, no-camera, insecure
+  (needs **HTTPS or localhost**) and busy-camera states are distinct,
+  and every one of them keeps the **non-AR fallback** fully interactive:
+  the same markers/cards over an illustrated stage labelled “Camera
+  off — preview mode”. Tracks are stopped on close, on leaving the
+  route, and when the tab is hidden. Video stays on the device — it is
+  not uploaded or recorded.
+- **Overlays:** product label (brand + generic + verification badge)
+  and soft-teal markers (≥44px) for **Ingredients**, **Warnings**,
+  **Storage** and **Details / Source**, anchored to the stage edges.
+  Tapping a marker opens one translucent card at a time (bottom sheet
+  on mobile, `aria-expanded`/`aria-pressed`, focus management, Escape
+  closes). Warnings/storage follow the PROMPT 09 rules: demo records
+  state there are no verified warnings/storage instructions in the
+  record and to check the packaging. An expandable details panel shows
+  key facts + source/verification and “Return to medicine details”.
+- **Extension points (not implemented, no heavy dependencies):**
+  `src/features/ar/` contains capability detection (camera, WebXR
+  `immersive-ar`, Scene Viewer / Quick Look / `<model-viewer>` platform
+  hints), a renderer/overlay interface with the current
+  `Overlay2DRenderer`, and documented future renderers (Three.js/GLB,
+  `<model-viewer>`, Android Scene Viewer, iOS AR Quick Look, WebXR).
+  A future 3D renderer would only be offered when the device supports
+  it **and** the record carries a model URL — demo records have none,
+  so the capability panel honestly reports “3D model not available for
+  this record”. The AR route is lazy-loaded and carries no
+  Tesseract/ZXing code; rendering is video + CSS transforms only, with
+  reduced-motion-safe animations.
+
+### Testing AR on a phone
+
+1. Serve the app over **HTTPS** (or a tunnel that provides HTTPS) —
+   `npm run dev` is only a secure context on that computer's
+   `localhost`; a phone opening a LAN IP over plain HTTP gets the
+   insecure state and preview mode instead of the camera.
+2. Open `/ar?medicine=demo-paracetamol-tablets`, tap each marker in
+   preview mode, then tap **Activate camera**, allow permission, and
+   confirm the same markers sit over the rear-camera view.
+3. Try **Close AR** (camera indicator must turn off), denying
+   permission, rotating portrait/landscape, and selecting a different
+   record — overlays must always match the selected (fictitious) record.
 
 Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
-`/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
+`/medicines/demo-paracetamol-tablets`, `/ar`,
+`/ar?medicine=demo-paracetamol-tablets`, `/reminders`, `/settings`,
 and `/design-system` for the live component showcase (palette,
 typography and every component in its states).
 
