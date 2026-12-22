@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { HeartPulse } from 'lucide-react';
 
+import { useLanguage } from '../../i18n/LanguageContext';
 import { env } from '../../services/env';
 import { cn } from '../../utils/cn';
 
@@ -12,10 +13,11 @@ export interface BrandProps {
 
 /** Brand logo mark + application name, linking back to the dashboard. */
 export function Brand({ withCaption = true, className }: BrandProps) {
+  const { t } = useLanguage();
   return (
     <Link
       to="/"
-      aria-label={`${env.appName} home`}
+      aria-label={`${env.appName} ${t('nav.home')}`}
       className={cn('inline-flex min-h-11 items-center gap-2 rounded-lg sm:gap-3', className)}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary-dark text-surface shadow-card">
@@ -27,7 +29,7 @@ export function Brand({ withCaption = true, className }: BrandProps) {
         </span>
         {withCaption ? (
           <span className="block text-caption text-text-secondary-strong">
-            Educational prototype
+            {t('nav.educationalPrototype')}
           </span>
         ) : null}
       </span>

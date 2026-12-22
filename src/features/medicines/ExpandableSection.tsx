@@ -36,7 +36,7 @@ export function ExpandableSection({
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-surface-secondary"
+          className="flex min-h-11 w-full items-center justify-between gap-3 px-5 py-4 text-start transition hover:bg-surface-secondary"
         >
           <span className="min-w-0">
             <span className="block break-words">{title}</span>

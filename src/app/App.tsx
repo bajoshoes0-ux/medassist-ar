@@ -1,5 +1,6 @@
 import { RouterProvider, type createBrowserRouter } from 'react-router';
 
+import { LanguageProvider } from '../i18n/LanguageContext';
 import { router } from './router';
 
 export interface AppProps {
@@ -8,5 +9,9 @@ export interface AppProps {
 }
 
 export function App({ router: providedRouter }: AppProps = {}) {
-  return <RouterProvider router={providedRouter ?? router} />;
+  return (
+    <LanguageProvider>
+      <RouterProvider router={providedRouter ?? router} />
+    </LanguageProvider>
+  );
 }

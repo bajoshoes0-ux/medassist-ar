@@ -4,6 +4,7 @@ import { Palette, Wifi, WifiOff } from 'lucide-react';
 
 import { appRoutes, getRouteMeta, isRouteActive, mobileNavRoutes } from '../../app/routes';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { env } from '../../services/env';
 import { cn } from '../../utils/cn';
 import { Brand } from './Brand';
@@ -13,20 +14,21 @@ import { ProfileMenu } from './ProfileMenu';
 
 function OnlineStatus({ className = 'inline-flex' }: { className?: string }) {
   const isOnline = useOnlineStatus();
+  const { t } = useLanguage();
   return (
     <span
       className={cn(
         'items-center gap-1.5 rounded-full bg-surface-secondary px-2.5 py-1 text-caption font-medium text-text-secondary-strong',
         className,
       )}
-      title={isOnline ? 'Online' : 'Offline'}
+      title={isOnline ? t('nav.online') : t('nav.offline')}
     >
       {isOnline ? (
         <Wifi aria-hidden="true" className="h-3.5 w-3.5 text-primary-dark" />
       ) : (
         <WifiOff aria-hidden="true" className="h-3.5 w-3.5 text-warning-strong" />
       )}
-      {isOnline ? 'Online' : 'Offline'}
+      {isOnline ? t('nav.online') : t('nav.offline')}
     </span>
   );
 }
@@ -43,13 +45,16 @@ function OnlineStatus({ className = 'inline-flex' }: { className?: string }) {
  */
 export function AppShell() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   const meta = getRouteMeta(pathname);
+  const metaTitle = meta.titleKey ? t(meta.titleKey) : meta.title;
+  const metaDescription = meta.descriptionKey ? t(meta.descriptionKey) : meta.description;
   const mainRef = useRef<HTMLElement>(null);
   const previousPathname = useRef(pathname);
 
   useEffect(() => {
-    document.title = pathname === '/' ? env.appName : `${meta.title} · ${env.appName}`;
-  }, [meta.title, pathname]);
+    document.title = pathname === '/' ? env.appName : `${metaTitle} · ${env.appName}`;
+  }, [metaTitle, pathname]);
 
   useEffect(() => {
     if (previousPathname.current === pathname) return;
@@ -62,15 +67,15 @@ export function AppShell() {
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary-dark focus:px-5 focus:font-semibold focus:text-surface"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:start-3 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-full focus:bg-primary-dark focus:px-5 focus:font-semibold focus:text-surface"
       >
-        Skip to content
+        {t('nav.skipToContent')}
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-border bg-surface px-4 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-border bg-surface px-4 py-5 lg:flex">
         <Brand className="px-2" />
-        <nav aria-label="Primary" className="mt-8">
+        <nav aria-label={t('nav.primary')} className="mt-8">
           <ul className="space-y-1">
             {appRoutes.map((route) => {
               const active = isRouteActive(pathname, route.path);
@@ -90,11 +95,11 @@ export function AppShell() {
                     {active ? (
                       <span
                         aria-hidden="true"
-                        className="absolute top-1/2 left-0 h-6 w-1 -translate-y-1/2 rounded-full bg-primary-dark"
+                        className="absolute start-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-full bg-primary-dark"
                       />
                     ) : null}
                     <route.icon aria-hidden="true" className="h-5 w-5 shrink-0" />
-                    {route.label}
+                    {t(route.labelKey)}
                   </NavLink>
                 </li>
               );
@@ -109,7 +114,7 @@ export function AppShell() {
             className="flex min-h-11 items-center gap-3 rounded-lg px-3.5 text-body-sm font-medium text-text-secondary-strong transition hover:bg-surface-secondary hover:text-primary-dark"
           >
             <Palette aria-hidden="true" className="h-5 w-5 shrink-0" />
-            Design system
+            {t('nav.designSystem')}
           </Link>
           <div className="flex items-center gap-3 rounded-lg bg-surface-secondary px-3.5 py-3">
             <span
@@ -119,9 +124,9 @@ export function AppShell() {
               G
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-body-sm font-semibold">Guest</span>
+              <span className="block truncate text-body-sm font-semibold">{t('nav.guest')}</span>
               <span className="block text-caption leading-tight text-text-secondary-strong">
-                Educational prototype
+                {t('nav.educationalPrototype')}
               </span>
             </span>
             <OnlineStatus />
@@ -135,10 +140,10 @@ export function AppShell() {
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <Brand withCaption={false} className="lg:hidden" />
             <div className="hidden min-w-0 lg:block">
-              <p className="type-h3 truncate">{meta.title}</p>
-              {meta.description ? (
+              <p className="type-h3 truncate">{metaTitle}</p>
+              {metaDescription ? (
                 <p className="truncate text-caption text-text-secondary-strong">
-                  {meta.description}
+                  {metaDescription}
                 </p>
               ) : null}
             </div>
@@ -164,7 +169,7 @@ export function AppShell() {
               to="/design-system"
               className="type-caption inline-flex min-h-11 items-center font-medium text-text-secondary-strong underline-offset-4 hover:text-primary-dark hover:underline"
             >
-              Design system showcase
+              {t('nav.designSystemShowcase')}
             </Link>
           </footer>
         </main>
@@ -172,7 +177,7 @@ export function AppShell() {
 
       {/* Mobile / tablet bottom navigation */}
       <nav
-        aria-label="Primary mobile"
+        aria-label={t('nav.primaryMobile')}
         className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         <ul className="mx-auto grid max-w-xl grid-cols-5 px-2">
@@ -184,7 +189,7 @@ export function AppShell() {
                 <NavLink
                   to={route.path}
                   end={route.path === '/'}
-                  aria-label={isScanner ? 'Scanner' : undefined}
+                  aria-label={isScanner ? t('nav.scanner') : undefined}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex min-h-16 w-full max-w-20 flex-col items-center justify-end gap-1 px-1 pt-2 pb-2 text-caption font-medium transition',
@@ -203,7 +208,7 @@ export function AppShell() {
                   ) : (
                     <route.icon aria-hidden="true" className="h-6 w-6" />
                   )}
-                  <span className={cn(active && 'font-semibold')}>{route.shortLabel}</span>
+                  <span className={cn(active && 'font-semibold')}>{t(route.shortLabelKey)}</span>
                 </NavLink>
               </li>
             );

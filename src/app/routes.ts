@@ -1,3 +1,4 @@
+import type { TranslationKey } from '../i18n/translations';
 import {
   BellRing,
   Box,
@@ -19,6 +20,10 @@ export interface AppRoute {
   label: string;
   shortLabel: string;
   description: string;
+  /** i18n keys (PROMPT 11); English fields above remain the fallback. */
+  labelKey: TranslationKey;
+  shortLabelKey: TranslationKey;
+  descriptionKey: TranslationKey;
   icon: LucideIcon;
 }
 
@@ -28,6 +33,9 @@ export const appRoutes: AppRoute[] = [
     label: 'Dashboard',
     shortLabel: 'Home',
     description: 'Overview of the prototype and its modules.',
+    labelKey: 'nav.dashboard',
+    shortLabelKey: 'nav.dashboardShort',
+    descriptionKey: 'route.dashboardDescription',
     icon: LayoutDashboard,
   },
   {
@@ -35,6 +43,9 @@ export const appRoutes: AppRoute[] = [
     label: 'Scanner',
     shortLabel: 'Scan',
     description: 'Camera, barcode and OCR recognition of medicine packaging.',
+    labelKey: 'nav.scanner',
+    shortLabelKey: 'nav.scannerShort',
+    descriptionKey: 'route.scannerDescription',
     icon: ScanLine,
   },
   {
@@ -42,6 +53,9 @@ export const appRoutes: AppRoute[] = [
     label: 'My Medicines',
     shortLabel: 'Medicines',
     description: 'Structured medication information from recognised products.',
+    labelKey: 'nav.medicines',
+    shortLabelKey: 'nav.medicinesShort',
+    descriptionKey: 'route.medicinesDescription',
     icon: Pill,
   },
   {
@@ -49,6 +63,9 @@ export const appRoutes: AppRoute[] = [
     label: 'AR Experience',
     shortLabel: 'AR',
     description: 'Augmented visual guidance overlaid on the camera view.',
+    labelKey: 'nav.ar',
+    shortLabelKey: 'nav.arShort',
+    descriptionKey: 'route.arDescription',
     icon: Box,
   },
   {
@@ -56,6 +73,9 @@ export const appRoutes: AppRoute[] = [
     label: 'Reminders',
     shortLabel: 'Reminders',
     description: 'Personal medication reminder scheduling.',
+    labelKey: 'nav.reminders',
+    shortLabelKey: 'nav.reminders',
+    descriptionKey: 'route.remindersDescription',
     icon: BellRing,
   },
   {
@@ -63,6 +83,9 @@ export const appRoutes: AppRoute[] = [
     label: 'Settings',
     shortLabel: 'Settings',
     description: 'Language, accessibility and application preferences.',
+    labelKey: 'nav.settings',
+    shortLabelKey: 'nav.settings',
+    descriptionKey: 'route.settingsDescription',
     icon: Settings,
   },
 ];
@@ -96,6 +119,8 @@ export function isRouteActive(pathname: string, routePath: string): boolean {
 export interface RouteMeta {
   title: string;
   description?: string;
+  titleKey?: TranslationKey;
+  descriptionKey?: TranslationKey;
 }
 
 /** Header / document title metadata for every route, including nested ones. */
@@ -104,12 +129,20 @@ export function getRouteMeta(pathname: string): RouteMeta {
     return {
       title: 'Medicine details',
       description: 'Structured information for one recognised medicine.',
+      titleKey: 'route.medicineDetails',
+      descriptionKey: 'route.medicineDetailsDescription',
     };
   }
   if (pathname === '/design-system') {
     return { title: 'Design system', description: 'Tokens and component showcase.' };
   }
   const route = appRoutes.find((candidate) => isRouteActive(pathname, candidate.path));
-  if (route) return { title: route.label, description: route.description };
-  return { title: 'Page not found' };
+  if (route)
+    return {
+      title: route.label,
+      description: route.description,
+      titleKey: route.labelKey,
+      descriptionKey: route.descriptionKey,
+    };
+  return { title: 'Page not found', titleKey: 'route.pageNotFound' };
 }

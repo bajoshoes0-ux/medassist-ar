@@ -1,6 +1,7 @@
 import { PackageCheck, TriangleAlert } from 'lucide-react';
 
 import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../i18n/LanguageContext';
 import type { Medicine } from '../../types/medicine';
 import { cn } from '../../utils/cn';
 import { formatVerificationDate } from './medicineRecordText';
@@ -22,8 +23,9 @@ export function WarningBanner({
   medicine: Medicine;
   kind: 'warnings' | 'storage';
 }) {
+  const { t } = useLanguage();
   const isWarnings = kind === 'warnings';
-  const title = isWarnings ? 'Verified warnings' : 'Verified storage instructions';
+  const title = isWarnings ? t('detail.verifiedWarnings') : t('detail.verifiedStorage');
   const items = isWarnings ? medicine.warnings : medicine.storageInstructions;
   const Icon = isWarnings ? TriangleAlert : PackageCheck;
   const showItems = medicine.verificationStatus === 'verified' && items.length > 0;
@@ -57,7 +59,7 @@ export function WarningBanner({
       >
         {showItems ? (
           <div className="space-y-3">
-            <ul className="list-disc space-y-1.5 pl-5">
+            <ul className="list-disc space-y-1.5 ps-5">
               {items.map((item) => (
                 <li key={item} className="type-body-sm break-words">
                   {item}

@@ -46,7 +46,7 @@ export function SearchInput({
       <div className="relative">
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-text-secondary-strong"
+          className="pointer-events-none absolute top-1/2 start-3.5 h-5 w-5 -translate-y-1/2 text-text-secondary-strong"
         />
         <input
           ref={inputRef}
@@ -56,7 +56,7 @@ export function SearchInput({
           onChange={(event) => onValueChange(event.target.value)}
           onKeyDown={handleKeyDown}
           className={cn(
-            'min-h-12 w-full rounded-full border border-border bg-surface pr-12 pl-11 text-body text-text-primary shadow-card transition',
+            'min-h-12 w-full rounded-full border border-border bg-surface ps-11 pe-12 text-body text-text-primary shadow-card transition',
             'placeholder:text-text-secondary-strong hover:border-accent',
             'focus:border-primary-dark focus:outline-none focus-visible:outline-3 focus-visible:outline-primary-dark',
             '[&::-webkit-search-cancel-button]:hidden',
@@ -72,7 +72,7 @@ export function SearchInput({
               onValueChange('');
               inputRef.current?.focus();
             }}
-            className="absolute top-1/2 right-1 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary-strong transition hover:bg-surface-secondary hover:text-text-primary"
+            className="absolute end-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-text-secondary-strong transition hover:bg-surface-secondary hover:text-text-primary"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>

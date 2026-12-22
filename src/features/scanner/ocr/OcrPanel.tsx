@@ -481,7 +481,7 @@ export function OcrPanel({
 
           {qualityHints.length > 0 ? (
             <Alert variant="info" title="Photo quality hints (approximate)">
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 ps-5">
                 {qualityHints.map((hint) => (
                   <li key={hint}>{hint}</li>
                 ))}

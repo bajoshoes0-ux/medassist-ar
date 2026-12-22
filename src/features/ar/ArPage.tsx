@@ -19,6 +19,9 @@ import { Link, useSearchParams } from 'react-router';
 import { Box, Camera, CameraOff, Pill, ScanLine, X } from 'lucide-react';
 
 import { Disclaimer } from '../../components/shared/Disclaimer';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { VoiceControls } from '../voice/VoiceControls';
+import { buildMedicineSpeech, buildWarningsSpeech } from '../voice/spokenText';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
@@ -138,6 +141,7 @@ function CapabilityPanel({
 }
 
 export function ArPage({ service = medicineService, cameraOptions, capabilities }: ArPageProps) {
+  const { language, t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedId = searchParams.get('medicine');
 
@@ -215,7 +219,7 @@ export function ArPage({ service = medicineService, cameraOptions, capabilities 
     <div className="space-y-5">
       <header className="space-y-2">
         <p className="type-overline">Augmented visual experience</p>
-        <h1 className="type-h1">AR Experience</h1>
+        <h1 className="type-h1">{t('ar.title')}</h1>
         <p className="type-body max-w-prose text-text-secondary-strong">
           Interactive information markers over your camera view — or over a preview stage when the
           camera is off. Choose a medicine record below, then tap a marker to read what that record
@@ -238,7 +242,7 @@ export function ArPage({ service = medicineService, cameraOptions, capabilities 
           tabIndex={-1}
           className="type-h2 outline-none"
         >
-          Choose a medicine record
+          {t('ar.chooseRecord')}
         </h2>
 
         {catalog.status === 'loading' ? (
@@ -306,7 +310,7 @@ export function ArPage({ service = medicineService, cameraOptions, capabilities 
                         aria-pressed={isSelected}
                         onClick={() => selectMedicine(medicine)}
                         className={cn(
-                          'flex min-h-11 w-full flex-col items-start gap-1 rounded-lg border px-4 py-3 text-left shadow-card transition',
+                          'flex min-h-11 w-full flex-col items-start gap-1 rounded-lg border px-4 py-3 text-start shadow-card transition',
                           isSelected
                             ? 'border-primary-dark bg-info-soft ring-1 ring-primary-dark'
                             : 'border-border bg-surface hover:border-accent hover:bg-surface-secondary',
@@ -459,6 +463,21 @@ export function ArPage({ service = medicineService, cameraOptions, capabilities 
               </Card>
             )}
           </section>
+
+          <VoiceControls
+            actions={[
+              {
+                id: 'ar-read-info',
+                label: t('voice.readInfo'),
+                buildText: () => buildMedicineSpeech(selected, language),
+              },
+              {
+                id: 'ar-read-warnings',
+                label: t('voice.readWarnings'),
+                buildText: () => buildWarningsSpeech(selected, language),
+              },
+            ]}
+          />
 
           <ExpandableSection
             title="Medicine details & source"

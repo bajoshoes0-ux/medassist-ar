@@ -9,8 +9,8 @@
  */
 @theme {
   --font-sans:
-    'Inter Variable', Inter, ui-sans-system, system-ui, -apple-system, 'Segoe UI', Roboto,
-    sans-serif;
+    'Inter Variable', Inter, 'Noto Sans Arabic', 'Segoe UI', Tahoma, ui-sans-system, system-ui,
+    -apple-system, Roboto, sans-serif;
 
   /* Palette (exact, from the design brief) */
   --color-primary: #2a9d8f;
@@ -119,6 +119,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* Large-text setting (PROMPT 11): scales the rem-based type/touch
+     targets. Layout uses logical properties, so dir=rtl (Arabic)
+     mirrors without overflow. */
+  html[data-text-size='large'] {
+    font-size: 112.5%;
   }
 
   body {

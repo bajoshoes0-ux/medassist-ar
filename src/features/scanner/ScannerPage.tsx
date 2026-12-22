@@ -15,6 +15,7 @@ import { useSearchParams } from 'react-router';
 import { Camera, CameraOff, Lock, ScanLine, Square, Video } from 'lucide-react';
 
 import { Disclaimer } from '../../components/shared/Disclaimer';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -73,6 +74,7 @@ export function ScannerPage({
   ocrPrepare,
   onOcrSubmission,
 }: ScannerPageProps) {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const mode: ScannerMode = searchParams.get('mode') === 'ocr' ? 'ocr' : 'barcode';
   const selectMode = (id: string) => {
@@ -99,22 +101,18 @@ export function ScannerPage({
   return (
     <div className="space-y-5">
       <header className="space-y-2">
-        <h1 className="type-h1">Scanner</h1>
-        <p className="type-body max-w-2xl text-text-secondary-strong">
-          Scan the barcode on medicine packaging with your smartphone camera, type the barcode value
-          manually, or photograph the packaging text and read it with OCR. Supported barcode
-          formats: EAN-13, EAN-8, UPC-A, UPC-E, Code 128 and QR Code.
-        </p>
+        <h1 className="type-h1">{t('scanner.title')}</h1>
+        <p className="type-body max-w-2xl text-text-secondary-strong">{t('scanner.intro')}</p>
       </header>
 
       <Tabs
-        ariaLabel="Scanner mode"
+        ariaLabel={t('scanner.mode')}
         activeId={mode}
         onActiveIdChange={selectMode}
         items={[
           {
             id: 'barcode',
-            label: 'Barcode',
+            label: t('scanner.barcodeTab'),
             content:
               mode === 'barcode' ? (
                 <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
@@ -189,7 +187,7 @@ export function ScannerPage({
                           <Lock aria-hidden="true" className="h-4 w-4 text-primary-dark" />
                           Before you allow the camera
                         </h3>
-                        <ul className="type-body-sm mt-2 list-disc space-y-1 pl-5">
+                        <ul className="type-body-sm mt-2 list-disc space-y-1 ps-5">
                           <li>
                             The camera is used only to read the barcode on medicine packaging while
                             this page is open.
@@ -277,7 +275,7 @@ export function ScannerPage({
           },
           {
             id: 'ocr',
-            label: 'OCR text',
+            label: t('scanner.ocrTab'),
             content:
               mode === 'ocr' ? (
                 <Suspense

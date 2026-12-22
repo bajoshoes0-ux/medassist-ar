@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Barcode, FlaskConical, Info } from 'lucide-react';
 
 import { Card } from '../../components/ui/Card';
+import { useLanguage } from '../../i18n/LanguageContext';
 import type { Medicine } from '../../types/medicine';
 import { NOT_AVAILABLE_IN_RECORD } from './medicineRecordText';
 
@@ -34,13 +35,14 @@ function present(value: string | undefined): string {
  * instruction on how much to take.
  */
 export function MedicineInfoCard({ medicine }: { medicine: Medicine }) {
+  const { t } = useLanguage();
   const ingredients = medicine.activeIngredients.filter((item) => item.trim());
 
   return (
     <section aria-labelledby="medicine-key-facts-heading" className="min-w-0 space-y-2">
       <h2 id="medicine-key-facts-heading" className="type-h2 flex items-center gap-2">
         <Info aria-hidden="true" className="h-6 w-6 shrink-0 text-primary-dark" />
-        Key facts
+        {t('detail.keyFacts')}
       </h2>
       <Card>
         <dl className="grid gap-4 sm:grid-cols-2">
@@ -82,17 +84,18 @@ export function MedicineInfoCard({ medicine }: { medicine: Medicine }) {
  * record.
  */
 export function ActiveIngredientsCard({ medicine }: { medicine: Medicine }) {
+  const { t } = useLanguage();
   const ingredients = medicine.activeIngredients.filter((item) => item.trim());
 
   return (
     <section aria-labelledby="medicine-ingredients-heading" className="min-w-0 space-y-2">
       <h2 id="medicine-ingredients-heading" className="type-h2 flex items-center gap-2">
         <FlaskConical aria-hidden="true" className="h-6 w-6 shrink-0 text-primary-dark" />
-        Active ingredients
+        {t('detail.activeIngredients')}
       </h2>
       <Card>
         {ingredients.length > 0 ? (
-          <ul className="list-disc space-y-1.5 pl-5">
+          <ul className="list-disc space-y-1.5 ps-5">
             {ingredients.map((ingredient) => (
               <li key={ingredient} className="type-body-sm break-words">
                 {ingredient}

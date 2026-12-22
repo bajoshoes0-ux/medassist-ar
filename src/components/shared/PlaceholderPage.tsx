@@ -34,7 +34,7 @@ export function PlaceholderPage({
 
       <Card>
         <h2 className="type-h3 mb-3">Planned for this module</h2>
-        <ul className="type-body-sm list-disc space-y-2 pl-5 text-text-secondary-strong">
+        <ul className="type-body-sm list-disc space-y-2 ps-5 text-text-secondary-strong">
           {plannedFeatures.map((feature) => (
             <li key={feature}>{feature}</li>
           ))}

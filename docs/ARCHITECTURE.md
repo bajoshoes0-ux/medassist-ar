@@ -1,4 +1,4 @@
-# MedAssist AR — Architecture (PROMPT 01–10)
+# MedAssist AR — Architecture (PROMPT 01–11)
 
 This document describes only what is implemented in PROMPT 01–10.
 Reminders and settings behaviour are placeholders for later prompts.
@@ -461,3 +461,69 @@ link, Close AR stopping mocked tracks, denied/no-camera/insecure/busy
 fallback interactivity, capability detection, no-selection and
 unknown-query states. Real phone camera behaviour needs HTTPS (or
 localhost) and is verified manually per the README phone steps.
+
+## Voice guidance, i18n & accessibility (PROMPT 11)
+
+Voice (`src/features/voice/`):
+
+- `speech.ts` — Web Speech API primitives: `SpeechState`
+  (idle/speaking/paused/unavailable/error), injectable
+  `SpeechSynthesisLike`/`SpeechUtteranceLike` seams for mocked tests,
+  `voicesForLanguage`/`pickVoice` (exact region first, then primary
+  subtag; null = device default voice with `lang` still set), and
+  `chunkText` (sentence-sized chunks so long utterances are not cut
+  off by browsers; words are preserved).
+- `useSpeech.ts` — state machine over `speechSynthesis`: speak cancels
+  previous speech, queues chunks, pause/resume/stop, voices refresh on
+  `voiceschanged`, intentional cancel/interrupt errors are swallowed,
+  real errors surface as `error`, and unmount cancels speech.
+  `VoiceControls` additionally stops on route change.
+- `spokenText.ts` — pure, safety-tested script builder. Only displayed
+  record fields are read, unchanged; labels/framing follow the
+  selected language, record values are never translated. Warnings/
+  storage items are read only for verified records (mirroring
+  `WarningBanner`); otherwise the displayed uncertainty wording is
+  read, with the demonstration disclaimer for demo records. No dosage,
+  diagnosis, prescription, start/stop or safe-for-a-person content is
+  ever added; packaging strength carries the same "not an instruction"
+  note as the page.
+- `VoiceControls.tsx` — play actions ("Read medicine information
+  aloud" / "Read warnings aloud" on detail and AR pages),
+  pause/resume/stop with correct disabled states, ≥44px labelled
+  controls, `aria-live` status, language selector synced with the app
+  language, voice selector when multiple voices match, honest
+  unavailable / no-voice-for-language messages (text stays readable).
+
+i18n + RTL (`src/i18n/`):
+
+- `translations.ts` — typed dictionary (EN/FR/AR, Modern Standard
+  Arabic); FR/AR are `Record<TranslationKey, string>` so missing keys
+  fail typecheck. Coverage: navigation, page titles, dashboard
+  headings/CTAs, scanner tabs, catalog search/filter, detail headings
+  - safety guidance, voice controls, short safety disclaimer,
+    Settings. Deeper guidance copy and record data remain English —
+    stated in Settings and the README (record data is never altered).
+- `LanguageContext.tsx` — `LanguageProvider` (mounted in `App`)
+  persists language + text size to `localStorage` and mirrors them to
+  `<html lang/dir>` (ar = rtl) and `<html data-text-size>` (large =
+  112.5% root font size, scaling rem type/targets). Components read
+  `useLanguage().t`; a default English context keeps isolated
+  component tests working without a provider.
+- RTL: layout uses CSS logical properties (`ps/pe/ms/me/start/end`,
+  `text-start`, `border-e`) across shell, inputs, lists, profile/
+  notification popovers and AR markers/bottom sheet; directional
+  arrows flip with `rtl:-scale-x-100`. Arabic font falls back to
+  Noto Sans Arabic / Tahoma after Inter.
+
+Accessibility: existing skip link (now translated), labelled nav
+landmarks, `aria-current`, visible `:focus-visible` ring, ≥44px
+targets, `aria-live` feedback (voice status, catalog result count,
+scanner status), and global `prefers-reduced-motion` rules are kept;
+contrast tokens from PROMPT 02 are unchanged (primary-dark buttons
+5.01:1, secondary-strong text on surface). Tests mock
+`speechSynthesis` (`mockSpeech.ts`, test-only): state machine,
+chunking, voice picking, control disabled states, unavailable/no-voice
+notes, spoken-builder safety (demo uncertainty, verified verbatim,
+unverified text never read), language switch lang/dir/strings,
+persistence, Arabic RTL dashboard render, Settings language/text-size.
+Browser voice availability varies; Arabic voices depend on the device.

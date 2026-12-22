@@ -33,10 +33,10 @@ const markerIcons: Record<OverlayMarkerId, LucideIcon> = {
 
 /** Fixed edge/corner anchoring — no tracking, by design. */
 const markerPositions: Record<OverlayMarkerId, string> = {
-  ingredients: 'left-3 top-[34%] sm:left-4',
-  warnings: 'right-3 top-[34%] sm:right-4',
-  storage: 'left-3 bottom-24 sm:left-4',
-  details: 'right-3 bottom-24 sm:right-4',
+  ingredients: 'start-3 top-[34%] sm:start-4',
+  warnings: 'end-3 top-[34%] sm:end-4',
+  storage: 'start-3 bottom-24 sm:start-4',
+  details: 'end-3 bottom-24 sm:end-4',
 };
 
 /** Neutral illustrated package for the camera-off preview stage. */
@@ -200,7 +200,7 @@ export function Overlay2D({ medicine, cameraActive, videoRef }: Overlay2DProps) 
           id="ar-marker-card"
           role="region"
           aria-label={openContent.title}
-          className="motion-safe:animate-ar-card absolute inset-x-3 bottom-3 z-20 max-h-[55%] overflow-y-auto rounded-xl bg-surface/95 p-4 shadow-overlay ring-1 ring-border backdrop-blur-md sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96 sm:max-w-[calc(100%-2rem)]"
+          className="motion-safe:animate-ar-card absolute inset-x-3 bottom-3 z-20 max-h-[55%] overflow-y-auto rounded-xl bg-surface/95 p-4 shadow-overlay ring-1 ring-border backdrop-blur-md sm:inset-x-auto sm:end-4 sm:bottom-4 sm:w-96 sm:max-w-[calc(100%-2rem)]"
           style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
         >
           <div className="flex items-start justify-between gap-3">

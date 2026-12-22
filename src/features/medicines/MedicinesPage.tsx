@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pill, SearchX } from 'lucide-react';
 
 import { Disclaimer } from '../../components/shared/Disclaimer';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { Alert } from '../../components/ui/Alert';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
@@ -19,13 +20,14 @@ type CatalogState =
 const ALL_FORMS = '';
 
 function CatalogSkeleton() {
+  const { t } = useLanguage();
   return (
     <div aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <p
         role="status"
         className="type-body-sm text-text-secondary-strong sm:col-span-2 xl:col-span-3"
       >
-        Loading medicines…
+        {t('catalog.loading')}
       </p>
       {[0, 1, 2, 3, 4, 5].map((index) => (
         <Card key={index} aria-hidden="true">
@@ -55,6 +57,7 @@ function CatalogSkeleton() {
  * such; nothing here is a real product or clinical information.
  */
 export function MedicinesPage({ service = medicineService }: { service?: MedicineService }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [form, setForm] = useState(ALL_FORMS);
   const [forms, setForms] = useState<string[]>([]);
@@ -107,11 +110,8 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
   return (
     <div className="space-y-5">
       <header className="space-y-2">
-        <h1 className="type-h1">My Medicines</h1>
-        <p className="type-body max-w-2xl text-text-secondary-strong">
-          Browse the medicine catalog and open a record for structured information. Search by brand
-          name, generic name or active ingredient, or filter by form.
-        </p>
+        <h1 className="type-h1">{t('catalog.title')}</h1>
+        <p className="type-body max-w-2xl text-text-secondary-strong">{t('catalog.intro')}</p>
       </header>
 
       <Alert variant="warning" title="Demonstration data">
@@ -124,18 +124,18 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
 
       <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_16rem]">
         <SearchInput
-          label="Search medicines"
+          label={t('catalog.searchLabel')}
           value={query}
           onValueChange={setQuery}
-          placeholder="Brand, generic name or active ingredient"
+          placeholder={t('catalog.searchPlaceholder')}
           autoComplete="off"
         />
         <Dropdown
-          label="Filter by form"
+          label={t('catalog.filterByForm')}
           value={form}
           onValueChange={setForm}
           options={[
-            { value: ALL_FORMS, label: 'All forms' },
+            { value: ALL_FORMS, label: t('catalog.allForms') },
             ...forms.map((availableForm) => ({ value: availableForm, label: availableForm })),
           ]}
         />
@@ -143,10 +143,10 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
 
       <p aria-live="polite" className="type-body-sm text-text-secondary-strong">
         {resultCount === null
-          ? 'Searching the catalog…'
+          ? t('catalog.searching')
           : resultCount === 1
-            ? '1 medicine found'
-            : `${resultCount} medicines found`}
+            ? t('catalog.oneFound')
+            : t('catalog.manyFound', { count: resultCount })}
       </p>
 
       {state.status === 'loading' ? <CatalogSkeleton /> : null}
@@ -161,7 +161,7 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
             className="mt-3"
             onClick={() => setReloadCount((count) => count + 1)}
           >
-            Retry
+            {t('common.retry')}
           </Button>
         </Alert>
       ) : null}
@@ -169,11 +169,11 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
       {state.status === 'ready' && state.medicines.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="No medicines found"
+          title={t('catalog.noResults')}
           description="No catalog record matches your search and filter. Check the spelling, or clear the search and filter to see the whole catalog."
           action={
             <Button variant="secondary" onClick={clearSearchAndFilters}>
-              Clear search and filters
+              {t('catalog.clearFilters')}
             </Button>
           }
         />

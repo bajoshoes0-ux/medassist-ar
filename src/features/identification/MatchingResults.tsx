@@ -88,7 +88,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
             identification. Do not rely on a catalog record for your medicine.
           </p>
         </Alert>
-        <ul className="type-body-sm list-disc space-y-1 pl-5">
+        <ul className="type-body-sm list-disc space-y-1 ps-5">
           <li>Verify the name, manufacturer and strength printed on your physical packaging.</li>
           <li>Browse the catalog to see whether the product is listed under another name.</li>
           <li>Ask a pharmacist or healthcare professional if you are unsure what you have.</li>
@@ -112,7 +112,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
   return (
     <div className="space-y-4">
       <Alert variant={banner.variant} title={banner.title}>
-        <ul className="list-disc space-y-1 pl-5">
+        <ul className="list-disc space-y-1 ps-5">
           {result.reasons.map((reason) => (
             <li key={reason}>{reason}</li>
           ))}
@@ -150,7 +150,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
 
       {result.status === 'not_found' ? (
         <div className="space-y-3">
-          <ul className="type-body-sm list-disc space-y-1 pl-5">
+          <ul className="type-body-sm list-disc space-y-1 ps-5">
             <li>Check the spelling and digits against the packaging and try again.</li>
             <li>Browse the catalog, or verify the packaging with a pharmacist.</li>
           </ul>
@@ -211,7 +211,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
                   </div>
                   <div className="mt-3">
                     <h4 className="type-label">Why this candidate is listed</h4>
-                    <ul className="type-body-sm mt-1 list-disc space-y-1 pl-5">
+                    <ul className="type-body-sm mt-1 list-disc space-y-1 ps-5">
                       {detail.reasons.map((reason) => (
                         <li key={reason}>{reason}</li>
                       ))}
@@ -226,7 +226,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
             <h3 className="type-label">Differences compared with the details provided</h3>
             <div className="mt-2 overflow-x-auto rounded-lg border border-border">
               <table
-                className={`w-full table-fixed border-collapse text-left ${
+                className={`w-full table-fixed border-collapse text-start ${
                   result.candidateDetails.length > 1 ? 'min-w-[36rem]' : ''
                 }`}
               >

@@ -1,12 +1,14 @@
 import { BellRing } from 'lucide-react';
 
 import { PlaceholderPage } from '../../components/shared/PlaceholderPage';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export function RemindersPage() {
+  const { t } = useLanguage();
   return (
     <PlaceholderPage
-      title="Reminders"
-      description="Personal reminders the user configures themselves, based on their own prescription or leaflet."
+      title={t('reminders.title')}
+      description={t('reminders.description')}
       icon={BellRing}
       plannedFeatures={[
         'Create, edit and delete personal reminders',

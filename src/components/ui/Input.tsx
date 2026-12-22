@@ -37,7 +37,7 @@ export function Input({
       </label>
       <div className="relative">
         {icon ? (
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-text-secondary-strong">
+          <span className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-text-secondary-strong">
             {icon}
           </span>
         ) : null}
@@ -52,7 +52,7 @@ export function Input({
             'focus:border-primary-dark focus:outline-none focus-visible:outline-3 focus-visible:outline-primary-dark',
             'disabled:cursor-not-allowed disabled:bg-surface-secondary disabled:opacity-70',
             error ? 'border-error-strong' : 'border-border hover:border-accent',
-            icon ? 'pl-11' : undefined,
+            icon ? 'ps-11' : undefined,
             className,
           )}
           {...rest}

@@ -132,7 +132,7 @@ export function ScannerResultPanel({
               identify this product, and no identity is guessed from the code alone.
             </p>
           </Alert>
-          <ul className="type-body-sm list-disc space-y-1 pl-5">
+          <ul className="type-body-sm list-disc space-y-1 ps-5">
             <li>Check the digits against the packaging and try manual entry again.</li>
             <li>Browse the catalog to see whether the product is listed under another name.</li>
             <li>Verify the physical packaging, and ask a pharmacist if you are unsure.</li>

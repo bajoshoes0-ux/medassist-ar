@@ -11,7 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 10 — interactive medicine AR experience, on the
+PROMPT 11 — voice guidance & accessibility (EN/FR/AR + RTL), on the
+PROMPT 10 interactive medicine AR experience, the
 PROMPT 09 verified medicine information & safety details, the PROMPT 08 medicine identification & matching engine, the PROMPT 07
 OCR medicine packaging recognition, the PROMPT 06
 smartphone camera & barcode scanner, the PROMPT 05
@@ -36,8 +37,9 @@ Data reaches the UI through a `MedicineService` abstraction
 replace later. Desktop gets a left sidebar + top header; mobile and
 tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
-Reminders and settings features arrive in later prompts and are
-clearly marked as placeholders.
+Settings (`/settings`) now offers language (English / Français /
+العربية with right-to-left layout), text size and accessibility
+information; Reminders remains a clearly marked placeholder.
 
 ## Barcode scanner (`/scanner`)
 
@@ -260,6 +262,37 @@ Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
 and `/design-system` for the live component showcase (palette,
 typography and every component in its states).
 
+## Voice guidance, languages & accessibility (PROMPT 11)
+
+Medicine detail pages (`/medicines/:id`) and the AR page offer **voice
+guidance**: "Read medicine information aloud" and "Read warnings aloud"
+using the browser Web Speech API (`speechSynthesis`), with
+play/pause/resume/stop, a language selector (English / Français /
+العربية) and a voice selector when the device offers several voices
+for the language. Voice reads the displayed information unchanged — it
+never adds medical recommendations, dosage, diagnosis or
+safe-for-a-person claims. For demo/unverified records the warnings
+reading speaks the displayed uncertainty wording plus the demonstration
+disclaimer; verified warnings are read verbatim with source
+attribution. If `speechSynthesis` is unavailable, a clear message is
+shown and the text remains readable; if no voice exists for the chosen
+language, the default voice is used with the language set and a note
+says pronunciation may not be correct. Available voices vary by
+browser/device — Arabic voice quality depends on the device.
+
+The interface language (Settings or the voice controls, kept in sync)
+persists in `localStorage`; Arabic switches the whole layout to RTL
+(`<html lang="ar" dir="rtl">`, CSS logical properties). Translation
+coverage is honest: navigation, page titles, dashboard, catalog
+search/filter, scanner tabs, medicine detail headings + safety
+guidance, voice controls, the short safety disclaimer and Settings are
+translated (Modern Standard Arabic + French); deeper explanatory copy
+and the medicine record data itself remain in English so displayed
+medicine information is never altered. Settings also offers a
+standard/large text-size choice. Accessibility: skip-to-content link,
+labelled landmarks, visible focus, ≥44px targets, `aria-live` voice
+status, and global reduced-motion support.
+
 ## Tech stack
 
 - React, Vite, TypeScript (strict)
@@ -331,9 +364,11 @@ medassist-ar/
 │   ├── identification/  # Matching results UI
 │   │   ├── medicines/
 │   │   ├── ar/
+│   │   ├── voice/      # speechSynthesis guidance + spoken-text builder
 │   │   ├── reminders/
 │   │   └── settings/
 │   ├── hooks/
+│   ├── i18n/           # EN/FR/AR dictionary + language/RTL context
 │   ├── services/       # MedicineService, matching engine, env/config
 │   ├── data/demo/      # Fictitious demo catalog + dashboard demo data
 │   ├── types/          # Domain types

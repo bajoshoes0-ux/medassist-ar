@@ -134,7 +134,7 @@ export function Dropdown({
                   onMouseEnter={() => setHighlighted(index)}
                   onClick={() => choose(option)}
                   className={cn(
-                    'flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-left text-body-sm transition',
+                    'flex min-h-11 w-full items-center justify-between gap-3 rounded-md px-3 text-start text-body-sm transition',
                     index === highlighted ? 'bg-surface-secondary' : undefined,
                     isSelected ? 'font-semibold text-primary-dark' : 'text-text-primary',
                     'disabled:cursor-not-allowed disabled:opacity-50',
