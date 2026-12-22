@@ -301,6 +301,29 @@ const en = {
   'dashboard.personalBody': 'Your own scans, saved medicines and active reminders.',
   'dashboard.viewHistory': 'View scan history',
   'dashboard.viewFavorites': 'View favorites',
+  'external.title': 'External reference search',
+  'external.intro':
+    'Search public United States medicine references (RxNorm, openFDA, DailyMed). Results are US-market references only — not Moroccan product information, not verified for your product, and never dosage advice.',
+  'external.byName': 'By name',
+  'external.byIngredient': 'By active ingredient',
+  'external.searchLabel': 'External search',
+  'external.searchPlaceholder': 'e.g. ibuprofen (US name: acetaminophen, not paracetamol)',
+  'external.searchButton': 'Search external references',
+  'external.searching': 'Searching external references…',
+  'external.providers': 'Providers',
+  'external.unverified': 'Unverified',
+  'external.usContext': 'United States reference',
+  'external.source': 'Source',
+  'external.retrieved': 'Retrieved',
+  'external.details': 'Details',
+  'external.hideDetails': 'Hide details',
+  'external.emptyTitle': 'Not found in external references',
+  'external.emptyBody':
+    'This product could not be identified in external references. That does not mean the product does not exist or is unsafe — Moroccan products may not appear in US databases. Check the packaging or ask a pharmacist.',
+  'external.privacy': 'Privacy: only the search text you type is sent to the selected providers.',
+  'external.attribution': 'Attribution & disclaimers',
+  'external.moroccoManual': 'Check AMMPS manually',
+  'external.labelSections': 'Provider label text (United States — unverified for your product)',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -571,6 +594,31 @@ const fr: Record<TranslationKey, string> = {
   'dashboard.personalBody': 'Vos propres scans, médicaments enregistrés et rappels actifs.',
   'dashboard.viewHistory': 'Voir l’historique des scans',
   'dashboard.viewFavorites': 'Voir les favoris',
+  'external.title': 'Recherche dans les références externes',
+  'external.intro':
+    'Recherchez dans des références publiques américaines (RxNorm, openFDA, DailyMed). Résultats du marché américain uniquement — pas des informations sur un produit marocain, non vérifiés pour votre produit, jamais de conseils de dosage.',
+  'external.byName': 'Par nom',
+  'external.byIngredient': 'Par principe actif',
+  'external.searchLabel': 'Recherche externe',
+  'external.searchPlaceholder': 'ex. ibuprofen (nom US : acetaminophen, pas paracetamol)',
+  'external.searchButton': 'Rechercher',
+  'external.searching': 'Recherche en cours…',
+  'external.providers': 'Fournisseurs',
+  'external.unverified': 'Non vérifié',
+  'external.usContext': 'Référence États-Unis',
+  'external.source': 'Source',
+  'external.retrieved': 'Récupéré le',
+  'external.details': 'Détails',
+  'external.hideDetails': 'Masquer les détails',
+  'external.emptyTitle': 'Introuvable dans les références externes',
+  'external.emptyBody':
+    'Ce produit n’a pas pu être identifié dans les références externes. Cela ne signifie pas qu’il n’existe pas ou qu’il est dangereux — les produits marocains peuvent être absents des bases américaines. Vérifiez l’emballage ou demandez à un pharmacien.',
+  'external.privacy':
+    'Confidentialité : seul le texte recherché est envoyé aux fournisseurs sélectionnés.',
+  'external.attribution': 'Attributions et avertissements',
+  'external.moroccoManual': 'Vérifier manuellement sur l’AMMPS',
+  'external.labelSections':
+    'Texte de notice du fournisseur (États-Unis — non vérifié pour votre produit)',
 };
 
 const ar: Record<TranslationKey, string> = {
@@ -827,6 +875,29 @@ const ar: Record<TranslationKey, string> = {
   'dashboard.personalBody': 'عمليات المسح والأدوية المحفوظة والتذكيرات النشطة الخاصة بك.',
   'dashboard.viewHistory': 'عرض سجل المسح',
   'dashboard.viewFavorites': 'عرض المفضلة',
+  'external.title': 'البحث في المراجع الخارجية',
+  'external.intro':
+    'ابحث في مراجع عامة أمريكية (RxNorm وopenFDA وDailyMed). النتائج خاصة بالسوق الأمريكية فقط — ليست معلومات عن منتج مغربي، وغير مُتحقق منها لمنتجك، وليست نصيحة حول الجرعة أبداً.',
+  'external.byName': 'بالاسم',
+  'external.byIngredient': 'بالمادة الفعالة',
+  'external.searchLabel': 'بحث خارجي',
+  'external.searchPlaceholder': 'مثال: ibuprofen (الاسم الأمريكي: acetaminophen وليس paracetamol)',
+  'external.searchButton': 'بحث',
+  'external.searching': 'جارٍ البحث…',
+  'external.providers': 'المصادر',
+  'external.unverified': 'غير مُتحقق منه',
+  'external.usContext': 'مرجع الولايات المتحدة',
+  'external.source': 'المصدر',
+  'external.retrieved': 'تم الاسترجاع في',
+  'external.details': 'التفاصيل',
+  'external.hideDetails': 'إخفاء التفاصيل',
+  'external.emptyTitle': 'غير موجود في المراجع الخارجية',
+  'external.emptyBody':
+    'تعذّر التعرف على هذا المنتج في المراجع الخارجية. هذا لا يعني أنه غير موجود أو غير آمن — قد لا تظهر المنتجات المغربية في قواعد البيانات الأمريكية. تحقق من العلبة أو اسأل صيدلياً.',
+  'external.privacy': 'الخصوصية: يُرسل فقط نص البحث الذي تكتبه إلى المصادر المختارة.',
+  'external.attribution': 'الإسناد والتنبيهات',
+  'external.moroccoManual': 'التحقق يدوياً لدى AMMPS',
+  'external.labelSections': 'نص نشرة المصدر (الولايات المتحدة — غير مُتحقق منه لمنتجك)',
 };
 
 export const translations: Record<Language, Record<TranslationKey, string>> = { en, fr, ar };

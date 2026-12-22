@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Pill, SearchX } from 'lucide-react';
 
 import { Disclaimer } from '../../components/shared/Disclaimer';
@@ -13,6 +14,9 @@ import { Skeleton } from '../../components/ui/Skeleton';
 import { medicineService, type MedicineService } from '../../services/medicineService';
 import type { Medicine } from '../../types/medicine';
 import { MedicineCard } from './MedicineCard';
+
+// Lazy: external provider code loads only with the catalog's external panel.
+const ExternalSearchPanel = lazy(() => import('./ExternalSearchPanel'));
 
 type CatalogState =
   { key: string; status: 'error' } | { key: string; status: 'ready'; medicines: Medicine[] };
@@ -58,6 +62,7 @@ function CatalogSkeleton() {
  */
 export function MedicinesPage({ service = medicineService }: { service?: MedicineService }) {
   const { t } = useLanguage();
+  const [searchParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [form, setForm] = useState(ALL_FORMS);
   const [forms, setForms] = useState<string[]>([]);
@@ -118,7 +123,8 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
         <p>
           This catalog currently contains fictitious demonstration records only — invented brand
           names and manufacturers, clearly marked “Demo”. They are not real products and not
-          clinical information. Real, verified medicine data is not connected yet.
+          clinical information. External US reference search is available below, kept separate and
+          labelled unverified — it is not verified Moroccan product data.
         </p>
       </Alert>
 
@@ -191,9 +197,19 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
 
       <p className="type-body-sm flex items-center gap-2 text-text-secondary-strong">
         <Pill aria-hidden="true" className="h-4 w-4 shrink-0" />
-        Missing a medicine? Scanning packaging arrives in a later prompt — nothing is invented for
-        products that are not in the catalog.
+        Missing a medicine? Try the external reference search below — nothing is invented for
+        products that are not in the catalog, and external US results are not your Moroccan product.
       </p>
+
+      <Suspense
+        fallback={
+          <p role="status" className="type-body-sm text-text-secondary-strong">
+            {t('external.searching')}
+          </p>
+        }
+      >
+        <ExternalSearchPanel initialQuery={searchParams.get('external') ?? ''} />
+      </Suspense>
 
       <Disclaimer />
     </div>

@@ -157,13 +157,24 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
             <li>Check the spelling and digits against the packaging and try again.</li>
             <li>Browse the catalog, or verify the packaging with a pharmacist.</li>
           </ul>
-          <Link
-            to="/medicines"
-            className={`${linkButtonClasses} border border-border bg-surface text-text-primary shadow-card hover:border-accent hover:bg-surface-secondary`}
-          >
-            <SearchX aria-hidden="true" className="h-4 w-4" />
-            Browse catalog
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/medicines"
+              className={`${linkButtonClasses} border border-border bg-surface text-text-primary shadow-card hover:border-accent hover:bg-surface-secondary`}
+            >
+              <SearchX aria-hidden="true" className="h-4 w-4" />
+              Browse catalog
+            </Link>
+            <Link
+              to={`/medicines?external=${encodeURIComponent(
+                result.input.correctedProductName ?? result.input.activeIngredientCandidate ?? '',
+              )}`}
+              className={`${linkButtonClasses} border border-border bg-surface text-text-primary shadow-card hover:border-accent hover:bg-surface-secondary`}
+            >
+              <SearchX aria-hidden="true" className="h-4 w-4" />
+              Search external US references (unverified)
+            </Link>
+          </div>
         </div>
       ) : (
         <>

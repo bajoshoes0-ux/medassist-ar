@@ -11,9 +11,10 @@ medication information through an augmented visual interface.
 
 ## Status
 
-**Final prototype (PROMPT 13 — testing, optimization & deployment
-preparation).** The 13-prompt roadmap is complete: the app is fully
-tested (242 automated tests), responsive-checked, security-audited and
+**PROMPT 14 — external medicine data providers** (RxNorm, openFDA,
+DailyMed US references, always unverified; Morocco/AMMPS manual-only stub
+— no public API), on the final PROMPT 13 prototype. The app is fully
+tested (263 automated tests), responsive-checked, security-audited and
 packaged for deployment — see [docs/QA_REPORT.md](docs/QA_REPORT.md)
 for exactly what was verified and what remains untested (real phone
 camera, live Supabase/RLS, Arabic OCR quality, 3D AR), and
@@ -79,6 +80,12 @@ labelled local data otherwise — see below).
 - **Accounts & personal data**: Supabase auth + private favorites,
   scan history and reminders when configured; clearly labelled
   local/demo mode on-device otherwise.
+- **External references** (`/medicines` panel): search US public
+  references (RxNorm/openFDA/DailyMed) by name or ingredient, grouped per
+  provider, labelled United States + Unverified, no dosage sections;
+  Morocco/AMMPS is manual-check only (no public API). See
+  [docs/EXTERNAL_PROVIDERS.md](docs/EXTERNAL_PROVIDERS.md). Try
+  `ibuprofen`; for paracetamol use the US name `acetaminophen`.
 - **Safety by design**: no diagnosis, no prescribing, no dosage
   anywhere; demo data always labelled fictitious.
 

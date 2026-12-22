@@ -1,4 +1,4 @@
-# MedAssist AR — Architecture (PROMPT 01–13)
+# MedAssist AR — Architecture (PROMPT 01–14)
 
 This document describes what is implemented across PROMPT 01–13 (the
 complete roadmap). Deployment preparation is in
@@ -611,3 +611,14 @@ repo — Row Level Security is the enforcement layer.
   (3D is a gated extension point), reminders without notification
   delivery, and real-camera / live-Supabase / Arabic-OCR behaviour
   still to verify on device and a real project.
+
+## External medicine data providers (PROMPT 14)
+
+`src/services/providers/` — `MedicineDataProvider` adapters for RxNorm,
+openFDA and DailyMed (US references, always `unverified`, grouped per
+provider, never merged), a Moroccan AMMPS stub (`available: false`, no
+public API — manual link only, no scraping), shared timeout/retry/cache
+HTTP layer, and a lazy-loaded external search panel on `/medicines`.
+Dosage/directions label sections are excluded entirely. Full research,
+endpoints, limits, attribution and safety rules:
+[EXTERNAL_PROVIDERS.md](EXTERNAL_PROVIDERS.md).
