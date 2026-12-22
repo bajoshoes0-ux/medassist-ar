@@ -11,18 +11,24 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 03 — responsive application layout and navigation, on the PROMPT 02
-design system (light teal palette, Inter typography, 15 reusable accessible
-components). Desktop gets a left sidebar + top header; mobile and tablet
-get a compact header and a bottom navigation bar with a raised central
-Scanner action (Settings lives in the guest profile menu). Routes are
-code-split with a skeleton loading state. Scanner, OCR, AR, medicines,
-reminders and settings features arrive in later prompts and are clearly
-marked as placeholders.
+PROMPT 04 — dashboard, on the PROMPT 03 responsive layout/navigation and
+the PROMPT 02 design system (light teal palette, Inter typography, 15
+reusable accessible components). The dashboard (`/`) has a welcome
+section, a scanner hero card, quick actions, recent scans, safety
+information and activity statistics. Recent scans and statistics use
+clearly labelled **demonstration data** from `src/data/demo/demoData.ts`
+(fictional examples, separated from production data; real user data is
+not connected yet), and each demo scan opens its demo detail page at
+`/medicines/:id`. Desktop gets a left sidebar + top header; mobile and
+tablet get a compact header and a bottom navigation bar with a raised
+central Scanner action (Settings lives in the guest profile menu).
+Scanner, OCR, AR, medicines, reminders and settings features arrive in
+later prompts and are clearly marked as placeholders.
 
-Routes to try: `/`, `/scanner`, `/medicines`, `/medicines/example-1`,
-`/ar`, `/reminders`, `/settings`, and `/design-system` for the live
-component showcase (palette, typography and every component in its states).
+Routes to try: `/`, `/scanner`, `/medicines`,
+`/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
+and `/design-system` for the live component showcase (palette,
+typography and every component in its states).
 
 ## Tech stack
 

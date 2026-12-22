@@ -14,7 +14,7 @@ describe('App layout and navigation', () => {
     renderAt('/');
 
     expect(
-      await screen.findByRole('heading', { name: /scan medicine packaging/i }),
+      await screen.findByRole('heading', { name: /welcome to medassist ar/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /skip to content/i })).toBeInTheDocument();
     const sidebar = screen.getByRole('navigation', { name: 'Primary' });
@@ -49,7 +49,7 @@ describe('App layout and navigation', () => {
 
   it('mobile bottom nav has a central Scanner link and correct hrefs', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: /scan medicine packaging/i });
+    await screen.findByRole('heading', { name: /welcome to medassist ar/i });
 
     const mobileNav = screen.getByRole('navigation', { name: 'Primary mobile' });
     const links = within(mobileNav).getAllByRole('link');
@@ -87,7 +87,7 @@ describe('App layout and navigation', () => {
 
   it('notification bell opens an honest empty state with no fake badge', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: /scan medicine packaging/i });
+    await screen.findByRole('heading', { name: /welcome to medassist ar/i });
 
     fireEvent.click(screen.getByRole('button', { name: 'Notifications' }));
     const panel = screen.getByRole('dialog', { name: 'Notifications' });
@@ -99,7 +99,7 @@ describe('App layout and navigation', () => {
 
   it('guest profile menu links to Settings and Design system', async () => {
     renderAt('/');
-    await screen.findByRole('heading', { name: /scan medicine packaging/i });
+    await screen.findByRole('heading', { name: /welcome to medassist ar/i });
 
     fireEvent.click(screen.getByRole('button', { name: /guest profile menu/i }));
     const menu = screen.getByRole('menu', { name: /guest profile/i });

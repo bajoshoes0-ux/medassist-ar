@@ -1,6 +1,6 @@
-# MedAssist AR — Architecture (PROMPT 01–03)
+# MedAssist AR — Architecture (PROMPT 01–04)
 
-This document describes only what is implemented in PROMPT 01–03. Scanner, OCR,
+This document describes only what is implemented in PROMPT 01–04. Scanner, OCR,
 AR, medicines, reminders and settings behaviour are placeholders for later
 prompts.
 
@@ -26,6 +26,7 @@ src/
   features/     One folder per product area, each owning its page
     dashboard/  scanner/  medicines/ (+ detail)  ar/  reminders/  settings/
     design-system/  Live showcase page at /design-system (kept route)
+  data/demo/    Demonstration data only (dashboard recent scans + stats)
   hooks/        Reusable React hooks (useOnlineStatus)
   services/     External-facing configuration (typed env access)
   types/        Domain types (Medicine, RecognitionResult)
@@ -103,9 +104,30 @@ document title updates per route.
 
 Route pages are code-split with `React.lazy`; while a chunk loads, the
 shell and navigation stay visible and `PageLoading` shows a
-Skeleton + spinner status. `/medicines/:id` reads the id, shows it safely
-and states honestly that no medicine data exists yet. The not-found page
-renders inside the layout with a link back to the dashboard.
+Skeleton + spinner status. `/medicines/:id` shows the demonstration
+record when the id matches the demo dataset (labelled as demonstration
+data), and otherwise states honestly that no medicine data exists yet.
+The not-found page renders inside the layout with a link back to the
+dashboard.
+
+## Dashboard & demonstration data (PROMPT 04)
+
+The dashboard (`src/features/dashboard/DashboardPage.tsx`) composes the
+design system into: welcome + scanner hero card (inline SVG
+illustration, `ScannerIllustration.tsx`), quick actions (Scanner, My
+Medicines, AR Guide, Reminders), recent scans, safety information
+(verify the physical packaging; consult a qualified healthcare
+professional or pharmacist when uncertain) and activity statistics.
+
+All example content comes from one separated module,
+`src/data/demo/demoData.ts`, headed "DEMO DATA ONLY — replace with
+API/service data". Records carry `isDemo: true`, UI sections are
+labelled "Demonstration data", and statistics are derived from the
+demo dataset by selectors (`getDemoRecentScans`, `getDemoStats`,
+`getDemoScanByMedicineId`) so numbers always agree with the lists.
+Demo data contains no dosage or usage instructions and must never be
+mistaken for real user data; production features will read from
+services instead of this module.
 
 ## Design system (PROMPT 02)
 
