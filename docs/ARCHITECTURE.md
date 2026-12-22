@@ -1,6 +1,6 @@
-# MedAssist AR — Architecture (PROMPT 01–05)
+# MedAssist AR — Architecture (PROMPT 01–06)
 
-This document describes only what is implemented in PROMPT 01–05. Scanner, OCR,
+This document describes only what is implemented in PROMPT 01–06. OCR,
 AR, reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
@@ -8,6 +8,9 @@ AR, reminders and settings behaviour are placeholders for later prompts.
 - React + Vite + TypeScript (strict mode)
 - Tailwind CSS (Vite plugin)
 - React Router (browser router, nested routes under an app shell)
+- ZXing (`@zxing/browser` + `@zxing/library`) for camera barcode
+  decoding, imported only by the lazy scanner route so the main/dashboard
+  bundles do not carry it
 - Lucide React icons
 - ESLint (flat config) + Prettier
 - Vitest + React Testing Library (jsdom)
@@ -172,3 +175,51 @@ in `src/styles/tokens.ts`; components consume token utilities only, never
 raw hex values. Inter is bundled via `@fontsource-variable/inter`. See
 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the palette, measured WCAG
 contrast ratios, typography, component inventory and usage rules.
+
+## Barcode scanner (PROMPT 06)
+
+`src/features/scanner/` holds the whole feature:
+
+- `scannerFormats.ts` — enabled formats (EAN-13, EAN-8, UPC-A, UPC-E,
+  Code 128, QR Code) passed to ZXing via the `POSSIBLE_FORMATS` decode
+  hint plus `TRY_HARDER`, and display labels. Honest UPC note: ZXing's
+  EAN-13 reader runs before its UPC-A reader and UPC-A is an EAN-13 with
+  a leading zero, so a UPC-A code may be reported as EAN-13 with a
+  13-digit value; UPC-E reports as its own format. Values are shown
+  exactly as decoded and never reclassified as verified.
+- `useBarcodeScanner.ts` — the state machine hook
+  (`idle → requesting → scanning → result`, plus `stopped`, `denied`,
+  `no-camera`, `insecure`, `error`). It prefers the rear camera
+  (`facingMode: { ideal: 'environment' }`), enumerates cameras only
+  after permission (`listVideoInputDevices`), and restarts cleanly on
+  camera switch. The reader factory and the secure-context check are
+  injectable, so tests mock `@zxing/browser` — no physical camera.
+- `barcode.ts` — pure manual-entry validation/normalisation (spaces and
+  hyphens ignored, same rule as the catalog lookup).
+- `ScannerResultPanel.tsx` — lookup via
+  `MedicineService.getMedicineByBarcode` plus the safety confirmation:
+  a barcode match alone does not prove identity, the details link is a
+  disabled button until the user confirms the record matches their
+  packaging, “This doesn't match” and unknown codes lead to
+  verify-packaging / ask-a-pharmacist guidance, and demo records keep
+  their Demo badges. Nothing uncertain is classified as verified.
+- `ManualBarcodeEntry.tsx` / `ScannerPage.tsx` — presentational page:
+  permission explanation before requesting, viewfinder overlay
+  (corners + scan line, reduced-motion safe), aria-live status,
+  labelled camera selector when several cameras exist, and manual entry
+  that is always available.
+
+Cleanup and robustness: the first decoded code wins (duplicate guard
+ref; ZXing repeats codes across frames) and per-frame decode exceptions
+are ignored while aiming. Stopping, accepting a result, switching
+camera, resetting and unmounting (leaving the route) all stop the ZXing
+controls **and** every media track and clear the video source; the
+stream is also kept in a ref because the video element ref is already
+null during unmount cleanup, and a generation counter shuts down any
+start that resolves after stop/unmount. Camera errors are distinct
+states: permission denied (`NotAllowedError`), no camera
+(`NotFoundError`/`OverconstrainedError`), busy camera
+(`NotReadableError`), generic failure, and insecure context (not HTTPS
+or localhost / no `mediaDevices`) — each with retry where sensible and
+the manual-entry fallback. Decoding is local in the browser; this
+implementation uploads no camera frames.

@@ -11,7 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 05 — medicine catalog & data models, on the PROMPT 04 dashboard,
+PROMPT 06 — smartphone camera & barcode scanner, on the PROMPT 05
+medicine catalog, the PROMPT 04 dashboard,
 the PROMPT 03 responsive layout/navigation and the PROMPT 02 design
 system (light teal palette, Inter typography, 15 reusable accessible
 components). The dashboard (`/`) has a welcome section, a scanner hero
@@ -32,13 +33,53 @@ Data reaches the UI through a `MedicineService` abstraction
 replace later. Desktop gets a left sidebar + top header; mobile and
 tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
-Scanner, OCR, AR, reminders and settings features arrive in later
-prompts and are clearly marked as placeholders.
+OCR, AR, reminders and settings features arrive in later prompts and
+are clearly marked as placeholders.
+
+## Barcode scanner (`/scanner`)
+
+The scanner reads medicine-packaging barcodes with the smartphone camera
+(ZXing, decoding locally in the browser — no camera frames are uploaded
+in this implementation) and supports **EAN-13, EAN-8, UPC-A, UPC-E,
+Code 128 and QR Code**. Note: ZXing's EAN-13 reader runs before its
+UPC-A reader, so a UPC-A code (an EAN-13 with a leading zero) may be
+reported as EAN-13 with a 13-digit value.
+
+- **Secure context required:** browsers only allow camera access on
+  **HTTPS or localhost**. On plain HTTP the page shows a clear
+  secure-connection state instead of failing silently.
+- Permission is explained before it is requested; the rear
+  (environment) camera is preferred, and when several cameras exist a
+  labelled selector appears after permission so you can switch.
+- **Manual entry is always available** (no camera, poor light, damaged
+  label): type the digits under the barcode — spaces and hyphens are
+  ignored.
+- A match is **not** proof of identity: the result must be confirmed
+  against the physical packaging (name, manufacturer, packaging details)
+  before the details link unlocks, and “This doesn’t match” leads to
+  verify-packaging / ask-a-pharmacist guidance. Unknown codes get an
+  honest unknown-product state; no identity is guessed.
 
 Example demo barcode for manual testing (ParaNova, fictitious):
 `2001000000012` — a valid-format EAN-13 in the GS1 restricted-circulation
-range, resolvable through the service's barcode lookup for the later
-scanner.
+range. Type it into manual entry, or generate/display that EAN-13 on
+another screen and scan it with the camera.
+
+### Testing on a phone
+
+1. Serve the app over HTTPS (or use a tunnel that provides HTTPS) —
+   `npm run dev` on your computer is only a secure context on that same
+   computer's `localhost`; a phone opening your computer's LAN IP over
+   plain HTTP will **not** get camera access.
+2. Open `/scanner` on the phone, read the permission note, tap
+   **Start scanning** and allow the camera.
+3. Point the rear camera at a real EAN-13 barcode (any product) — an
+   unknown-product result is expected for real products, since the
+   catalog is fictitious demo data — or display the demo EAN-13
+   `2001000000012` on another screen and scan that to see the ParaNova
+   demo match and its safety confirmation.
+4. Also try manual entry with `2001000000012`, denying camera
+   permission, and switching cameras if your phone offers several.
 
 Routes to try: `/`, `/scanner`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
@@ -50,6 +91,8 @@ typography and every component in its states).
 - React, Vite, TypeScript (strict)
 - Tailwind CSS
 - React Router
+- ZXing (`@zxing/browser` + `@zxing/library`, lazy-loaded with the
+  scanner route only)
 - Lucide React
 - ESLint, Prettier
 - Vitest, React Testing Library
