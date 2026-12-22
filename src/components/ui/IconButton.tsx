@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
 import { cn } from '../../utils/cn';
 
@@ -11,6 +11,7 @@ export interface IconButtonProps extends Omit<
   variant?: 'primary' | 'secondary' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   children: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 }
 
 const variants = {
@@ -29,10 +30,12 @@ export function IconButton({
   children,
   className,
   type = 'button',
+  ref,
   ...rest
 }: IconButtonProps) {
   return (
     <button
+      ref={ref}
       type={type}
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full transition',

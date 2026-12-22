@@ -1,16 +1,53 @@
-import { createBrowserRouter } from 'react-router';
+/* eslint-disable react-refresh/only-export-components -- route definitions, not components */
+import { lazy } from 'react';
+import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
 
 import { AppShell } from '../components/layout/AppShell';
-import { ArPage } from '../features/ar/ArPage';
-import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { MedicinesPage } from '../features/medicines/MedicinesPage';
-import { RemindersPage } from '../features/reminders/RemindersPage';
-import { ScannerPage } from '../features/scanner/ScannerPage';
-import { SettingsPage } from '../features/settings/SettingsPage';
-import { DesignSystemPage } from '../features/design-system/DesignSystemPage';
-import { NotFoundPage } from '../components/shared/NotFoundPage';
 
-export const router = createBrowserRouter([
+/* Route pages are code-split; AppShell shows a Skeleton loading state. */
+const DashboardPage = lazy(() =>
+  import('../features/dashboard/DashboardPage').then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const ScannerPage = lazy(() =>
+  import('../features/scanner/ScannerPage').then((module) => ({ default: module.ScannerPage })),
+);
+const MedicinesPage = lazy(() =>
+  import('../features/medicines/MedicinesPage').then((module) => ({
+    default: module.MedicinesPage,
+  })),
+);
+const MedicineDetailPage = lazy(() =>
+  import('../features/medicines/MedicineDetailPage').then((module) => ({
+    default: module.MedicineDetailPage,
+  })),
+);
+const ArPage = lazy(() =>
+  import('../features/ar/ArPage').then((module) => ({ default: module.ArPage })),
+);
+const RemindersPage = lazy(() =>
+  import('../features/reminders/RemindersPage').then((module) => ({
+    default: module.RemindersPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import('../features/settings/SettingsPage').then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
+const DesignSystemPage = lazy(() =>
+  import('../features/design-system/DesignSystemPage').then((module) => ({
+    default: module.DesignSystemPage,
+  })),
+);
+const NotFoundPage = lazy(() =>
+  import('../components/shared/NotFoundPage').then((module) => ({
+    default: module.NotFoundPage,
+  })),
+);
+
+export const routes: RouteObject[] = [
   {
     path: '/',
     element: <AppShell />,
@@ -18,6 +55,7 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'scanner', element: <ScannerPage /> },
       { path: 'medicines', element: <MedicinesPage /> },
+      { path: 'medicines/:id', element: <MedicineDetailPage /> },
       { path: 'ar', element: <ArPage /> },
       { path: 'reminders', element: <RemindersPage /> },
       { path: 'settings', element: <SettingsPage /> },
@@ -25,4 +63,11 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
+
+/** Memory router over the same route tree, for tests. */
+export function createTestRouter(initialEntry = '/') {
+  return createMemoryRouter(routes, { initialEntries: [initialEntry] });
+}

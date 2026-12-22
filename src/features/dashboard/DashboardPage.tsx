@@ -12,7 +12,7 @@ export function DashboardPage() {
   return (
     <div className="space-y-6">
       <header className="space-y-3">
-        <Badge>PROMPT 02 — Design system</Badge>
+        <Badge>PROMPT 03 — Layout &amp; navigation</Badge>
         <h1 className="type-h1 sm:text-display">
           Scan medicine packaging.
           <span className="block text-primary-dark">Understand it clearly.</span>

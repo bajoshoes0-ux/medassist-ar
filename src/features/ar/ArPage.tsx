@@ -5,7 +5,7 @@ import { PlaceholderPage } from '../../components/shared/PlaceholderPage';
 export function ArPage() {
   return (
     <PlaceholderPage
-      title="AR View"
+      title="AR Experience"
       description="An augmented visual layer over the camera view that highlights packaging information in place."
       icon={Box}
       plannedFeatures={[
