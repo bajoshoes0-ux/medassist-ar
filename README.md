@@ -11,7 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 07 — OCR medicine packaging recognition, on the PROMPT 06
+PROMPT 08 — medicine identification & matching engine, on the PROMPT 07
+OCR medicine packaging recognition, the PROMPT 06
 smartphone camera & barcode scanner, the PROMPT 05
 medicine catalog, the PROMPT 04 dashboard,
 the PROMPT 03 responsive layout/navigation and the PROMPT 02 design
@@ -55,7 +56,9 @@ reported as EAN-13 with a 13-digit value.
 - **Manual entry is always available** (no camera, poor light, damaged
   label): type the digits under the barcode — spaces and hyphens are
   ignored.
-- A match is **not** proof of identity: the result must be confirmed
+- Barcode (camera or manual) goes through the identification engine
+  (below): a barcode alone is an **uncertain** result, never a match.
+  A match is **not** proof of identity: the result must be confirmed
   against the physical packaging (name, manufacturer, packaging details)
   before the details link unlocks, and “This doesn’t match” leads to
   verify-packaging / ask-a-pharmacist guidance. Unknown codes get an
@@ -114,15 +117,49 @@ bundles.
   actually read — empty means "Not detected", never guessed. Strength
   is text found on the packaging, **never a dosage instruction**.
   Check every field against the physical packaging.
-- **Provisional matching:** submitting the corrected info searches the
-  catalog by corrected product name and shows possible matches that
-  stay unverified behind the same packaging-comparison confirmation as
-  the barcode flow. The catalog is fictitious demo data, **not** an
-  authoritative record; OCR + a match do not prove identity.
+- **Identification:** submitting the corrected info runs the matching
+  engine (below) over the original OCR text plus the corrected
+  candidate fields. Results stay behind the same
+  packaging-comparison confirmation as the barcode flow. The catalog
+  is fictitious demo data, **not** an authoritative record; OCR + a
+  match do not prove identity.
 - **Tips:** fill the frame with the packaging, keep it straight, well
   lit and in focus, avoid glare. If no text is read, retry with a
   better photo or type the text manually — manual typing always works.
   Progress is shown with a status + percentage and can be cancelled.
+
+## Medicine identification & matching
+
+Both scanner modes feed one React-independent engine
+(`src/services/matching/`, behind the `MedicineIdentificationService`
+interface so a future external API can replace the catalog
+implementation). Inputs: barcode, original OCR text (preserved
+verbatim), corrected product name, manufacturer, active ingredient
+and strength candidates. Comparison normalizes case, spacing,
+punctuation and French accents (Arabic is preserved as Arabic).
+
+- **matched** — one candidate with corroboration (e.g. exact barcode
+  plus name/manufacturer agreement, or exact brand plus
+  manufacturer/generic agreement). Matched is still **not verified**:
+  packaging confirmation is always required.
+- **uncertain** — barcode alone, a single OCR word, weak/partial
+  similarity, or conflicting signals (barcode says A, name says B —
+  never silently resolved).
+- **multiple_matches** — several plausible candidates (shared
+  generic/ingredient/manufacturer, similar brands): select manually
+  and compare the field-by-field differences table.
+- **not_found** — nothing plausible, or no usable input.
+
+Every candidate lists plain-language reasons and field-by-field
+differences (brand, generic, manufacturer, form, strength,
+ingredients, barcode, verification status). **No confidence or
+probability is shown** — there is no calibrated data behind such a
+number, so none is invented. “None of these” leads to
+verify-packaging / browse-catalog / ask-a-pharmacist guidance.
+
+Try it: manual barcode `2001000000012` → uncertain ParaNova candidate;
+OCR a label reading “ParaNova / Paracetamol / NovaCare Laboratories /
+500 mg” and submit → matched (still confirm against the packaging).
 
 Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
@@ -197,12 +234,13 @@ medassist-ar/
 │   ├── features/
 │   │   ├── dashboard/
 │   │   ├── scanner/
+│   ├── identification/  # Matching results UI
 │   │   ├── medicines/
 │   │   ├── ar/
 │   │   ├── reminders/
 │   │   └── settings/
 │   ├── hooks/
-│   ├── services/       # MedicineService + typed env/config access
+│   ├── services/       # MedicineService, matching engine, env/config
 │   ├── data/demo/      # Fictitious demo catalog + dashboard demo data
 │   ├── types/          # Domain types
 │   ├── utils/

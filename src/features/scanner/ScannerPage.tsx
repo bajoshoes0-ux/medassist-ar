@@ -1,5 +1,6 @@
 /**
- * /scanner — barcode scanner (PROMPT 06) + OCR text mode (PROMPT 07).
+ * /scanner — barcode scanner (PROMPT 06) + OCR text mode (PROMPT 07),
+ * both feeding the PROMPT 08 identification engine.
  *
  * Mode tabs (Barcode | OCR text) are deep-linkable: /scanner defaults to
  * barcode, /scanner?mode=ocr opens OCR. The OCR panel (and Tesseract

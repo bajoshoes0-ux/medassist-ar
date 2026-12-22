@@ -5,32 +5,25 @@
  * Safety: OCR is extraction, not medical verification. Raw text is kept
  * verbatim, candidate fields are transparent heuristics the user must
  * check against the packaging, strength is text found (never a dosage
- * instruction), and provisional catalog matches stay unverified behind
- * the same packaging-comparison confirmation as the barcode flow. The
- * demo catalog is not an authoritative record.
+ * instruction). Submitting runs the PROMPT 08 identification engine
+ * over the original OCR text plus corrected candidate fields; results
+ * stay behind the same packaging-comparison confirmation as the
+ * barcode flow. The demo catalog is not an authoritative record.
  */
-import { useEffect, useId, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import {
-  ArrowRight,
-  Camera,
-  Copy,
-  Pill,
-  RefreshCw,
-  ScanText,
-  Square,
-  TriangleAlert,
-  Upload,
-  X,
-} from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Camera, Copy, RefreshCw, ScanText, Square, Upload, X } from 'lucide-react';
 
 import { Alert } from '../../../components/ui/Alert';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
+import {
+  CatalogMedicineIdentificationService,
+  type MedicineIdentificationService,
+  type MedicineMatchResult,
+} from '../../../services/matching';
 import { medicineService, type MedicineService } from '../../../services/medicineService';
-import type { Medicine } from '../../../types/medicine';
-import { VerificationBadge } from '../../medicines/VerificationBadge';
+import { MatchingResults } from '../../identification/MatchingResults';
 import { extractOcrCandidates } from './ocrCandidates';
 import {
   ACCEPTED_OCR_IMAGE_TYPES,
@@ -69,6 +62,8 @@ export interface OcrPanelProps {
   prepare?: (file: File, options: { preprocess: boolean }) => Promise<PreparedOcrImage>;
   /** Receives the typed submission payload (PROMPT 08 matching input). */
   onSubmission?: (submission: OcrSubmission) => void;
+  /** Injectable identification service (defaults to catalog matching). */
+  identificationService?: MedicineIdentificationService;
 }
 
 type Phase = 'idle' | 'running' | 'done' | 'empty' | 'error' | 'cancelled';
@@ -76,8 +71,6 @@ type MatchState = 'idle' | 'searching' | 'done' | 'error';
 
 const inputClasses =
   'min-h-12 w-full rounded-md border border-border bg-surface px-4 py-2.5 text-body text-text-primary shadow-card transition placeholder:text-text-secondary-strong hover:border-accent focus:border-primary-dark focus:outline-none focus-visible:outline-3 focus-visible:outline-primary-dark';
-const linkButtonClasses =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-body-sm font-semibold whitespace-nowrap transition';
 
 function friendlyStatus(status: string): string {
   if (status.includes('recognizing')) return 'Recognizing text';
@@ -92,7 +85,12 @@ export function OcrPanel({
   recognize = recognizePackagingText,
   prepare = prepareOcrImage,
   onSubmission,
+  identificationService,
 }: OcrPanelProps) {
+  const identifier = useMemo(
+    () => identificationService ?? new CatalogMedicineIdentificationService(service),
+    [identificationService, service],
+  );
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -109,9 +107,7 @@ export function OcrPanel({
   const [ingredientsText, setIngredientsText] = useState('');
   const [copied, setCopied] = useState(false);
   const [matchState, setMatchState] = useState<MatchState>('idle');
-  const [matches, setMatches] = useState<Medicine[]>([]);
-  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState(false);
+  const [matchResult, setMatchResult] = useState<MedicineMatchResult | null>(null);
 
   const captureInputRef = useRef<HTMLInputElement | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
@@ -139,9 +135,7 @@ export function OcrPanel({
     setCandidates(EMPTY_OCR_CANDIDATES);
     setIngredientsText('');
     setMatchState('idle');
-    setMatches([]);
-    setSelectedMatchId(null);
-    setConfirmed(false);
+    setMatchResult(null);
   };
 
   const acceptFile = (next: File | null) => {
@@ -190,9 +184,7 @@ export function OcrPanel({
     setErrorMessage(null);
     setProgress({ status: 'Preparing image', progress: 0 });
     setMatchState('idle');
-    setMatches([]);
-    setSelectedMatchId(null);
-    setConfirmed(false);
+    setMatchResult(null);
     try {
       const prepared = await prepare(file, { preprocess });
       if (runIdRef.current !== runId) return;
@@ -245,23 +237,31 @@ export function OcrPanel({
       languages,
     };
     onSubmission?.(submission);
-    const query =
+    // PROMPT 08 engine: original OCR text preserved verbatim, corrected
+    // candidate fields compared against the catalog. The corrected
+    // product name falls back to the first corrected line only when the
+    // candidate field itself is empty.
+    const correctedProductName =
       submission.candidates.productName.trim() ||
       correctedText
         .split(/\r?\n/)
         .map((line) => line.trim())
         .find(Boolean) ||
-      '';
-    if (!query) return;
+      undefined;
     setMatchState('searching');
-    setSelectedMatchId(null);
-    setConfirmed(false);
+    setMatchResult(null);
     try {
-      const results = await service.searchMedicines({ query });
-      setMatches(results);
+      const result = await identifier.identify({
+        ocrText: submission.originalText || undefined,
+        correctedProductName,
+        manufacturerCandidate: submission.candidates.manufacturer.trim() || undefined,
+        activeIngredientCandidate: submission.candidates.activeIngredients.join(', ') || undefined,
+        strengthCandidate: submission.candidates.strength.trim() || undefined,
+      });
+      setMatchResult(result);
       setMatchState('done');
     } catch {
-      setMatches([]);
+      setMatchResult(null);
       setMatchState('error');
     }
   };
@@ -277,7 +277,6 @@ export function OcrPanel({
 
   const showEditor = phase === 'done' || phase === 'empty' || phase === 'error';
   const wordCount = correctedText.trim() ? correctedText.trim().split(/\s+/).length : 0;
-  const selectedMatch = matches.find((match) => match.id === selectedMatchId) ?? null;
   const canSubmit = Boolean(candidates.productName.trim() || correctedText.trim());
 
   const candidateField = (
@@ -318,8 +317,7 @@ export function OcrPanel({
         <p>
           Extracted text can contain errors and is unverified until you check it against the
           physical packaging. Nothing here diagnoses, prescribes, or tells you a dose. The catalog
-          used for provisional matches is fictitious demonstration data, not an authoritative
-          record.
+          used for matching is fictitious demonstration data, not an authoritative record.
         </p>
       </Alert>
 
@@ -675,129 +673,12 @@ export function OcrPanel({
             </Alert>
           ) : null}
 
-          {matchState === 'done' ? (
+          {matchState === 'done' && matchResult ? (
             <Card aria-labelledby="ocr-matches-heading" className="space-y-4">
               <h2 id="ocr-matches-heading" className="type-h3">
-                Possible matches (provisional)
+                Identification results
               </h2>
-              <Alert variant="warning" title="Unverified — confirmation required">
-                <p>
-                  These are possible matches from your corrected product name only. OCR text and a
-                  catalog match do not prove medicine identity, and this demo catalog is not
-                  authoritative. Compare name, manufacturer and packaging details with your box.
-                </p>
-              </Alert>
-              {matches.length === 0 ? (
-                <div className="space-y-3">
-                  <p className="type-body-sm">
-                    No catalog record matches that product name. Nothing is guessed from the OCR
-                    text.
-                  </p>
-                  <ul className="type-body-sm list-disc space-y-1 pl-5">
-                    <li>Check the spelling against the packaging and submit again.</li>
-                    <li>Browse the catalog, or verify the packaging with a pharmacist.</li>
-                  </ul>
-                  <Link
-                    to="/medicines"
-                    className={`${linkButtonClasses} border border-border bg-surface text-text-primary shadow-card hover:border-accent hover:bg-surface-secondary`}
-                  >
-                    Browse catalog
-                  </Link>
-                </div>
-              ) : (
-                <ul className="space-y-3">
-                  {matches.map((match) => (
-                    <li
-                      key={match.id}
-                      className="rounded-lg border border-border bg-surface-secondary p-4"
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-info-soft text-primary-dark">
-                          <Pill aria-hidden="true" className="h-6 w-6" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="type-h3 break-words">{match.brandName}</h3>
-                          <p className="type-body-sm text-text-secondary-strong">
-                            {match.genericName} · {match.manufacturer} · {match.form}
-                            {match.strength ? ` · ${match.strength}` : ''}
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {match.verificationStatus === 'demo' ? (
-                              <Badge variant="warning">Demo</Badge>
-                            ) : null}
-                            <VerificationBadge status={match.verificationStatus} />
-                          </div>
-                        </div>
-                      </div>
-                      <Button
-                        variant={selectedMatchId === match.id ? 'primary' : 'secondary'}
-                        size="sm"
-                        className="mt-3"
-                        aria-pressed={selectedMatchId === match.id}
-                        onClick={() => {
-                          setSelectedMatchId(match.id);
-                          setConfirmed(false);
-                        }}
-                      >
-                        {selectedMatchId === match.id
-                          ? 'Selected as possible match'
-                          : 'This might be it'}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {selectedMatch ? (
-                <div className="space-y-3">
-                  <div className="flex items-start gap-3">
-                    <input
-                      id={`${baseId}-confirm`}
-                      type="checkbox"
-                      checked={confirmed}
-                      onChange={(event) => setConfirmed(event.target.checked)}
-                      aria-describedby={`${baseId}-confirm-hint`}
-                      className="mt-1 h-5 w-5 shrink-0 accent-primary-dark"
-                    />
-                    <div>
-                      <label htmlFor={`${baseId}-confirm`} className="type-body-sm font-medium">
-                        I compared the name, manufacturer and packaging details with my box and they
-                        match.
-                      </label>
-                      <p id={`${baseId}-confirm-hint`} className="type-caption mt-1">
-                        The details link unlocks only after this confirmation.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {confirmed ? (
-                      <Link
-                        to={`/medicines/${selectedMatch.id}`}
-                        aria-label={`View details for ${selectedMatch.brandName}`}
-                        className={`${linkButtonClasses} bg-primary-dark text-surface shadow-card hover:bg-primary-darker`}
-                      >
-                        View details
-                        <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                      </Link>
-                    ) : (
-                      <Button disabled aria-describedby={`${baseId}-confirm-hint`}>
-                        View details
-                        <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                      </Button>
-                    )}
-                    <Button
-                      variant="secondary"
-                      icon={<TriangleAlert aria-hidden="true" className="h-4 w-4" />}
-                      onClick={() => {
-                        setSelectedMatchId(null);
-                        setConfirmed(false);
-                      }}
-                    >
-                      This doesn’t match
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
+              <MatchingResults result={matchResult} />
             </Card>
           ) : null}
         </div>

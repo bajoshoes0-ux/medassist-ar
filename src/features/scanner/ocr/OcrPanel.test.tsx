@@ -45,7 +45,7 @@ function uploadImage(name = 'packaging.png') {
 }
 
 describe('OcrPanel', () => {
-  it('upload → preview → run → editable fields → submit provisional match', async () => {
+  it('upload → preview → run → editable fields → submit to identification engine', async () => {
     const recognize = vi.fn(async (_image, _langs, onProgress) => {
       onProgress({ status: 'recognizing text', progress: 1 });
       return { text: OCR_TEXT, confidence: 88 };
@@ -87,17 +87,27 @@ describe('OcrPanel', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /submit corrected info/i }));
 
-    expect(await screen.findByText(/possible matches \(provisional\)/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'ParaNova' })).toBeInTheDocument();
-    expect(screen.getByText(/demo catalog is not authoritative/i)).toBeInTheDocument();
+    // PROMPT 08 engine: brand + manufacturer + ingredient + strength
+    // corroborate, so the status is matched — still not verification.
+    expect(await screen.findByText(/identification results/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/one catalog record matches — this is not verification/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText('ParaNova', { selector: 'label' })).toBeInTheDocument();
+    expect(screen.getByText(/brand matches corrected name/i)).toBeInTheDocument();
+    expect(screen.getByText(/manufacturer matches exactly/i)).toBeInTheDocument();
+    expect(screen.getByText(/demo catalog is fictitious/i)).toBeInTheDocument();
+    expect(screen.getByText(/original ocr text \(preserved verbatim\)/i)).toBeInTheDocument();
+    expect(screen.queryByText(/match confidence|probability/i)).not.toBeInTheDocument();
     expect(submissions).toHaveLength(1);
     expect(submissions[0].originalText).toBe(OCR_TEXT);
     expect(submissions[0].correctedText).toContain('20 tablets');
     expect(submissions[0].candidates.productName).toBe('ParaNova');
     expect(submissions[0].candidates.activeIngredients).toEqual(['Paracetamol']);
 
-    // Detail link stays gated behind packaging confirmation.
-    fireEvent.click(screen.getByRole('button', { name: /this might be it/i }));
+    // Single candidate is pre-selected for comparison; the detail link
+    // still stays gated behind packaging confirmation.
+    expect(screen.getByRole('radio', { name: /paranova/i })).toBeChecked();
     expect(screen.getByRole('button', { name: /view details/i })).toBeDisabled();
     expect(screen.queryByRole('link', { name: /view details/i })).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/i compared the name, manufacturer/i));

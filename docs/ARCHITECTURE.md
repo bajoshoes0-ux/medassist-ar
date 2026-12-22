@@ -198,9 +198,10 @@ contrast ratios, typography, component inventory and usage rules.
   injectable, so tests mock `@zxing/browser` — no physical camera.
 - `barcode.ts` — pure manual-entry validation/normalisation (spaces and
   hyphens ignored, same rule as the catalog lookup).
-- `ScannerResultPanel.tsx` — lookup via
-  `MedicineService.getMedicineByBarcode` plus the safety confirmation:
-  a barcode match alone does not prove identity, the details link is a
+- `ScannerResultPanel.tsx` — identification via
+  `MedicineIdentificationService` (PROMPT 08, below) plus the safety
+  confirmation: a barcode alone is an uncertain result and does not
+  prove identity, the details link is a
   disabled button until the user confirms the record matches their
   packaging, “This doesn't match” and unknown codes lead to
   verify-packaging / ask-a-pharmacist guidance, and demo records keep
@@ -240,8 +241,8 @@ catalog or barcode chunks (verified in the build output: separate
 
 - `ocrTypes.ts` — languages (`eng`/`fra`/`ara`, default eng+fra),
   `OcrCandidates`, and the typed `OcrSubmission`
-  `{originalText, correctedText, candidates, languages}` that PROMPT 08
-  matching will consume.
+  `{originalText, correctedText, candidates, languages}` that the
+  PROMPT 08 matching engine consumes.
 - `ocrCandidates.ts` — pure, transparent heuristics: product name
   (first plausible line, trailing strength stripped), manufacturer
   (explicit label or company-hint line), active ingredients (only from
@@ -269,8 +270,8 @@ catalog or barcode chunks (verified in the build output: separate
   progress bar (aria-live) with cancel, retry after failure/empty,
   raw-verbatim + editable corrected text (counts, copy, re-extract),
   editable unverified candidate fields, and submit-for-matching:
-  catalog search by corrected product name via `MedicineService`,
-  provisional matches behind the same packaging-comparison
+  the PROMPT 08 identification engine over original OCR text plus
+  corrected candidates, results behind the same packaging-comparison
   confirmation gate as barcodes. The demo catalog is stated to be
   non-authoritative; OCR is extraction, not verification, and nothing
   diagnoses, prescribes or infers dosage/warnings/ingredients.
@@ -278,4 +279,67 @@ catalog or barcode chunks (verified in the build output: separate
 Tests mock Tesseract (no network): service text/progress/failure/
 empty/reuse/concurrent/cancel, EN+FR candidate heuristics, sizing,
 file validation, and the full upload → preview → run → edit → submit
-provisional-match UI flow including language selection and deep link.
+identification UI flow including language selection and deep link.
+
+## Medicine identification & matching engine (PROMPT 08)
+
+`src/services/matching/` is pure and React-independent;
+`src/features/identification/MatchingResults.tsx` renders its result.
+UI depends on the `MedicineIdentificationService` interface
+(`identify(input): Promise<MedicineMatchResult>`), implemented by
+`CatalogMedicineIdentificationService` over `MedicineService`, so a
+future external identification API can replace it without page
+changes.
+
+- Input: `{barcode?, ocrText?, correctedProductName?,
+manufacturerCandidate?, activeIngredientCandidate?,
+strengthCandidate?}`. Raw OCR text is preserved verbatim in the
+  result (`originalOcrText`); the result also echoes the input and its
+  normalized form.
+- Normalization (`normalize.ts`): lowercase, trim/collapse spacing,
+  punctuation → spaces, French accents/diacritics folded (œ→oe,
+  æ→ae), Arabic letters preserved (vowel marks/tatweel removed, no
+  transliteration), barcode separators ignored, strength compared
+  space-insensitively ("500 mg" = "500mg").
+- Comparison thresholds: exact normalized equality is a strong
+  signal; partial = one value contains the other (≥3 chars) or token
+  overlap covers ≥ half of the shorter side. OCR phrases must appear
+  as whole words in the OCR text. Each signal group (barcode, brand,
+  manufacturer, ingredient/generic, strength) counts once, so OCR
+  text plus corrected fields cannot double-count the same fact.
+  Candidates need an internal ranking score ≥ 15 to be listed; a
+  corroborated winner needs a ≥ 30 lead over the runner-up. The
+  score only ranks — it is never shown.
+- Status rules: `matched` = single candidate with corroboration
+  (exact barcode + brand/manufacturer/ingredient agreement, exact
+  brand + manufacturer/generic/ingredient/strength agreement, or
+  ingredient + manufacturer + strength) and a clear margin;
+  `uncertain` = single plausible candidate without corroboration
+  (barcode alone, brand alone, single OCR word, weak partial) or
+  conflicting signals (barcode → A, name/manufacturer → B; both are
+  listed, neither picked); `multiple_matches` = several plausible
+  candidates without a clear corroborated winner (shared
+  generic/ingredient/manufacturer, similar brands); `not_found` =
+  nothing above threshold or no usable signal (empty input).
+- No confidence: `MedicineMatchResult.confidence` exists in the type
+  for a future calibrated source but is deliberately omitted by this
+  engine — inventing a percentage would mislead. Plain reasons
+  ("Barcode matches exactly", "Manufacturer differs: OCR/corrected X
+  vs catalog Y", "Only one OCR word matched — insufficient") and
+  field-by-field differences (brand, generic, manufacturer, form,
+  strength, ingredients, barcode, verification status) explain every
+  candidate instead.
+- Safety: matching is not medical verification, the demo catalog is
+  not authoritative, barcode presence is not proof of identity, and
+  a single OCR word never confirms. `MatchingResults` shows an honest
+  status banner, candidate cards with reasons + Demo/verification
+  badges, a differences comparison table, manual radio selection
+  (nothing pre-selected when several candidates), the original OCR
+  text in a collapsible, corrected inputs, and the PROMPT 06
+  packaging-confirmation gate before "View details" for every status.
+  "None of these" / "This doesn't match" leads to verify-packaging /
+  browse-catalog / ask-a-pharmacist guidance.
+- Wiring: OCR submit replaces the PROMPT 07 provisional catalog
+  search with the engine (original text + corrected candidates);
+  camera and manual barcode both identify by barcode alone, which is
+  `uncertain` by design, preserving the PROMPT 06 safety gate.

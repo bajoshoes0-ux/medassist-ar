@@ -59,7 +59,7 @@ export const EMPTY_OCR_CANDIDATES: OcrCandidates = {
 };
 
 /**
- * Payload handed to the matching step (PROMPT 08 will consume this).
+ * Payload handed to the PROMPT 08 matching engine.
  * `originalText` is the raw OCR output verbatim; `correctedText` and
  * `candidates` carry the user's corrections. All of it stays unverified.
  */

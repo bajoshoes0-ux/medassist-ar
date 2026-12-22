@@ -88,8 +88,11 @@ describe('ScannerPage', () => {
     renderScanner();
     submitManual('2001 0000-00012');
 
-    expect(await screen.findByRole('heading', { name: 'ParaNova' })).toBeInTheDocument();
+    expect(await screen.findByText('ParaNova', { selector: 'label' })).toBeInTheDocument();
     expect(screen.getByText('Demo record')).toBeInTheDocument();
+    // Barcode alone through the PROMPT 08 engine is uncertain.
+    expect(screen.getByText(/uncertain match — not enough corroboration/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/barcode matches exactly/i).length).toBeGreaterThan(0);
     expect(
       screen.getByText(/a barcode match alone does not prove medicine identity/i),
     ).toBeInTheDocument();
@@ -106,7 +109,7 @@ describe('ScannerPage', () => {
   it('“This doesn’t match” never presents the record as identified', async () => {
     renderScanner();
     submitManual('2001000000012');
-    expect(await screen.findByRole('heading', { name: 'ParaNova' })).toBeInTheDocument();
+    expect(await screen.findByText('ParaNova', { selector: 'label' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /this doesn’t match/i }));
     expect(screen.getByText(/not confirmed as your product/i)).toBeInTheDocument();
@@ -140,9 +143,9 @@ describe('ScannerPage', () => {
     expect(await screen.findByRole('button', { name: 'Stop scanning' })).toBeInTheDocument();
 
     reader.emit('2001000000029');
-    expect(await screen.findByRole('heading', { name: 'IbuAtlas' })).toBeInTheDocument();
+    expect(await screen.findByText('IbuAtlas', { selector: 'label' })).toBeInTheDocument();
     expect(screen.getByText('EAN-13')).toBeInTheDocument();
-    expect(screen.getByText('2001000000029')).toBeInTheDocument();
+    expect(screen.getAllByText('2001000000029').length).toBeGreaterThan(0);
     expect(reader.controlsStop).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /view details/i })).toBeDisabled();
   });
@@ -157,7 +160,7 @@ describe('ScannerPage', () => {
     expect(screen.getByRole('button', { name: 'Try camera again' })).toBeEnabled();
 
     submitManual('2001000000012');
-    expect(await screen.findByRole('heading', { name: 'ParaNova' })).toBeInTheDocument();
+    expect(await screen.findByText('ParaNova', { selector: 'label' })).toBeInTheDocument();
   });
 
   it('insecure context disables the camera but keeps manual entry', async () => {
@@ -167,7 +170,7 @@ describe('ScannerPage', () => {
     expect(screen.getByRole('button', { name: 'Start scanning' })).toBeDisabled();
 
     submitManual('2001000000012');
-    expect(await screen.findByRole('heading', { name: 'ParaNova' })).toBeInTheDocument();
+    expect(await screen.findByText('ParaNova', { selector: 'label' })).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByText(/confirm it against your packaging/i)).toBeInTheDocument(),
     );
