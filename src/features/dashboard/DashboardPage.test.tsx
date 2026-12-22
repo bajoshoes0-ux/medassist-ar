@@ -111,6 +111,8 @@ describe('DashboardPage', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText(/demonstration data/i).length).toBeGreaterThan(0);
     expect(screen.getAllByText(new RegExp(first.medicine.manufacturer)).length).toBeGreaterThan(0);
+    // Demo scan date is secondary metadata (PROMPT 09): expand to see it.
+    fireEvent.click(screen.getByRole('button', { name: /record metadata/i }));
     expect(screen.getByText(formatDemoScanDate(first.scannedAt))).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /back to my medicines/i })).toHaveAttribute(
       'href',

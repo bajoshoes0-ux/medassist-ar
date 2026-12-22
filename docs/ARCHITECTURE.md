@@ -1,6 +1,6 @@
-# MedAssist AR — Architecture (PROMPT 01–07)
+# MedAssist AR — Architecture (PROMPT 01–09)
 
-This document describes only what is implemented in PROMPT 01–07. AR,
+This document describes only what is implemented in PROMPT 01–09. AR,
 reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
@@ -343,3 +343,47 @@ strengthCandidate?}`. Raw OCR text is preserved verbatim in the
   search with the engine (original text + corrected candidates);
   camera and manual barcode both identify by barcode alone, which is
   `uncertain` by design, preserving the PROMPT 06 safety gate.
+
+## Medicine information & safety details (PROMPT 09)
+
+`/medicines/:id` (`MedicineDetailPage`) is rebuilt as an accessible,
+source-transparent record view over the same `MedicineService` loading,
+unknown-id and back-navigation behaviour. Reusable components in
+`src/features/medicines/`, all driven by `Medicine` props:
+
+- `VerificationBadge` (icon + text, optional plain-language meaning from
+  `verificationStatus.ts`) — colour is never the sole indicator;
+  “verified” is explained as checked against the named source, never as
+  safe or right for a person; “demo” as fictitious/non-authoritative;
+  “unverified” as uncertain.
+- `MedicineInfoCard` / `ActiveIngredientsCard` — key facts and
+  ingredients exactly as recorded; missing strength/ingredients/
+  barcode show “Not available in this record” and are never inferred;
+  strength is labelled packaging strength, not an instruction.
+- `WarningBanner` (warnings/storage) — items render only for
+  `verificationStatus === "verified"` with a non-empty list, attributed
+  to `sourceName` and the formatted last-verified date. Verified-but-
+  empty and demo/unverified records show explicit uncertainty (“does
+  not mean the medicine has no warnings / storage requirements — check
+  the packaging leaflet and ask a pharmacist or healthcare
+  professional”); unverified item text in data is never displayed, and
+  no warning is created absent from the source.
+- `SourceLabel` — source name, http(s)-only source link or honest
+  absence, status + meaning, formatted `lastVerifiedAt` or “Not
+  verified / no verification date”.
+- `ExpandableSection` — real button in the heading, `aria-expanded` /
+  `aria-controls`, keyboard operable; used only for secondary detail
+  (how to read the page, record metadata incl. demo scan). Safety
+  guidance and uncertainty banners are always visible, never collapsed.
+
+Layout: single column on mobile, two-column card grid on desktop
+(`lg:grid-cols-2`), sane heading order (one `h1`, section `h2`s),
+icons paired with text. Actions: back to catalog, scan another
+medicine, and “View in AR” → `/ar?medicine=<id>` (decision: include the
+link now; it lands on the AR placeholder until the AR prompt reads the
+query parameter). General safety guidance states the app does not
+diagnose, prescribe, recommend dosage or advise starting/stopping, and
+cannot say whether a medicine is safe for a person; symptoms after
+taking a medicine are referred to professionals without any causation
+claim. Tests use verified/demo/unverified/missing-field/unknown/
+loading fixtures (`MedicineDetailPage.test.tsx`).

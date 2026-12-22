@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
   ArrowLeft,
-  Barcode,
+  Box,
   CircleCheck,
   Pill,
   ScanLine,
@@ -24,60 +24,58 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { medicineService, type MedicineService } from '../../services/medicineService';
 import type { Medicine } from '../../types/medicine';
+import { ActiveIngredientsCard, MedicineInfoCard } from './MedicineInfoCard';
+import { ExpandableSection } from './ExpandableSection';
+import { SourceLabel } from './SourceLabel';
 import { VerificationBadge } from './VerificationBadge';
-import { verificationStatusLabel } from './verificationStatus';
+import { verificationStatusMeaning } from './verificationStatus';
+import { WarningBanner } from './WarningBanner';
 
 type DetailState =
   | { key: string; status: 'error' }
   | { key: string; status: 'unknown' }
   | { key: string; status: 'ready'; medicine: Medicine };
 
-const NOT_AVAILABLE = 'Not available';
-
-function DetailField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="type-label text-text-secondary-strong">{label}</dt>
-      <dd className="type-body mt-1 break-words">{children}</dd>
-    </div>
-  );
-}
+const actionLinkClass =
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-body-sm font-semibold whitespace-nowrap shadow-card transition';
+const primaryActionClass = `${actionLinkClass} bg-primary-dark text-surface hover:bg-primary-darker`;
+const secondaryActionClass = `${actionLinkClass} border border-border bg-surface text-text-primary hover:border-accent hover:bg-surface-secondary`;
 
 /**
- * Warnings/storage are only shown as fact for verified records. Demo and
- * unverified records get an explicit honest state — never invented text.
+ * General safety guidance, always visible (never collapsed): PROMPT 09.
+ * It gives no dosage, start/stop or diagnosis advice and never claims a
+ * medicine is safe for a particular person.
  */
-function VerifiedListSection({
-  title,
-  medicine,
-  items,
-  unverifiedMessage,
-}: {
-  title: string;
-  medicine: Medicine;
-  items: string[];
-  unverifiedMessage: string;
-}) {
-  const isVerified = medicine.verificationStatus === 'verified';
+function SafetyGuidance() {
   return (
-    <section aria-label={title} className="space-y-2">
-      <h2 className="type-h2">{title}</h2>
-      <Card>
-        {isVerified && items.length > 0 ? (
-          <ul className="list-disc space-y-1 pl-5">
-            {items.map((item) => (
-              <li key={item} className="type-body-sm">
-                {item}
-              </li>
-            ))}
-          </ul>
-        ) : isVerified ? (
-          <p className="type-body-sm text-text-secondary-strong">
-            None listed in the verified source for this record.
-          </p>
-        ) : (
-          <p className="type-body-sm text-text-primary">{unverifiedMessage}</p>
-        )}
+    <section aria-labelledby="medicine-safety-heading" className="space-y-2">
+      <h2 id="medicine-safety-heading" className="type-h2 flex items-center gap-2">
+        <ShieldCheck aria-hidden="true" className="h-6 w-6 shrink-0 text-primary-dark" />
+        Safety guidance
+      </h2>
+      <Card className="border-accent bg-info-soft">
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li className="type-body-sm">
+            Always verify the name, form and expiry date on the physical packaging, and read the
+            packaging leaflet.
+          </li>
+          <li className="type-body-sm">
+            If anything is unclear or does not match your packaging, ask a pharmacist or healthcare
+            professional before relying on this page.
+          </li>
+          <li className="type-body-sm">
+            MedAssist AR does not diagnose, prescribe, or recommend a dosage, and it does not advise
+            starting or stopping a medicine.
+          </li>
+          <li className="type-body-sm">
+            This app cannot say whether a medicine is safe or right for you. Only a qualified
+            healthcare professional who knows your situation can advise on that.
+          </li>
+          <li className="type-body-sm">
+            If you feel unwell after taking a medicine, seek professional advice promptly. This app
+            cannot tell whether a medicine caused any symptom.
+          </li>
+        </ul>
       </Card>
     </section>
   );
@@ -89,130 +87,171 @@ function MedicineDetails({ medicine }: { medicine: Medicine }) {
 
   return (
     <>
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="type-h1 break-words">{medicine.brandName}</h1>
-          {isDemo ? <Badge variant="warning">Demonstration data</Badge> : null}
-          <VerificationBadge status={medicine.verificationStatus} />
-          {demoScan ? (
-            <Badge
-              variant={demoScan.status === 'identified' ? 'success' : 'warning'}
-              icon={
-                demoScan.status === 'identified' ? (
-                  <CircleCheck aria-hidden="true" className="h-3.5 w-3.5" />
-                ) : (
-                  <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />
-                )
-              }
-            >
-              {demoStatusLabel(demoScan.status)}
-            </Badge>
-          ) : null}
-        </div>
-        <p className="type-body text-text-secondary-strong">
-          {medicine.genericName} · {medicine.manufacturer}
-        </p>
-        {isDemo ? (
+      <header className="space-y-4">
+        <div className="space-y-2">
+          <p className="type-overline">Medicine information</p>
+          <h1 className="type-display break-words">{medicine.brandName}</h1>
           <p className="type-body text-text-secondary-strong">
-            Fictitious example record from the demonstration dataset. This is not a real product,
-            not one of your medicines, and not clinical information.
+            <span className="font-semibold text-text-primary">Generic name:</span>{' '}
+            {medicine.genericName}
           </p>
+          <p className="type-body text-text-secondary-strong">
+            <span className="font-semibold text-text-primary">Manufacturer:</span>{' '}
+            {medicine.manufacturer}
+          </p>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-3">
+            {isDemo ? <Badge variant="warning">Demonstration data</Badge> : null}
+            <VerificationBadge status={medicine.verificationStatus} />
+          </div>
+          <p className="type-body-sm max-w-prose text-text-secondary-strong">
+            {verificationStatusMeaning(medicine.verificationStatus)}
+          </p>
+        </div>
+
+        {isDemo ? (
+          <Alert variant="warning" title="Demonstration record">
+            <p>
+              This is a fictitious record for demonstration — not a real product, not medical
+              information. Do not use it to make decisions about any real medicine.
+            </p>
+          </Alert>
         ) : null}
-        {medicine.description ? <p className="type-body">{medicine.description}</p> : null}
+
+        {medicine.description ? (
+          <p className="type-body max-w-prose">{medicine.description}</p>
+        ) : null}
+
+        <nav aria-label="Medicine actions" className="flex flex-wrap gap-3">
+          <Link to="/medicines" className={secondaryActionClass}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Back to catalog
+          </Link>
+          <Link to="/scanner" className={secondaryActionClass}>
+            <ScanLine aria-hidden="true" className="h-4 w-4" />
+            Scan another medicine
+          </Link>
+          <Link
+            to={`/ar?medicine=${encodeURIComponent(medicine.id)}`}
+            className={primaryActionClass}
+          >
+            <Box aria-hidden="true" className="h-4 w-4" />
+            View in AR
+          </Link>
+        </nav>
+        <p className="type-body-sm text-text-secondary-strong">
+          “View in AR” opens the AR experience for this record. The AR view is still a placeholder
+          and arrives in a later step.
+        </p>
       </header>
 
-      <Card>
-        <dl className="grid gap-4 sm:grid-cols-2">
-          <DetailField label="Brand name">{medicine.brandName}</DetailField>
-          <DetailField label="Generic name">{medicine.genericName}</DetailField>
-          <DetailField label="Manufacturer">{medicine.manufacturer}</DetailField>
-          <DetailField label="Active ingredients">
-            {medicine.activeIngredients.join(', ')}
-          </DetailField>
-          <DetailField label="Form">{medicine.form}</DetailField>
-          <DetailField label="Strength">{medicine.strength ?? NOT_AVAILABLE}</DetailField>
-          {medicine.barcode ? (
-            <DetailField label="Barcode">
-              <span className="inline-flex items-center gap-2">
-                <Barcode aria-hidden="true" className="h-5 w-5 text-primary-dark" />
-                <code className="font-semibold">{medicine.barcode}</code>
-                {isDemo ? <span className="text-text-secondary-strong">(demo barcode)</span> : null}
-              </span>
-            </DetailField>
-          ) : null}
-          <DetailField label="Verification status">
-            {verificationStatusLabel(medicine.verificationStatus)}
-          </DetailField>
-          {demoScan ? (
-            <DetailField label="Demo scan date">
-              <time dateTime={demoScan.scannedAt}>{formatDemoScanDate(demoScan.scannedAt)}</time>
-            </DetailField>
-          ) : null}
-        </dl>
-      </Card>
+      <div className="grid gap-5 lg:grid-cols-2">
+        <MedicineInfoCard medicine={medicine} />
+        <ActiveIngredientsCard medicine={medicine} />
+        <WarningBanner medicine={medicine} kind="warnings" />
+        <WarningBanner medicine={medicine} kind="storage" />
+      </div>
 
-      <VerifiedListSection
-        title="Warnings"
-        medicine={medicine}
-        items={medicine.warnings}
-        unverifiedMessage="Warnings not verified for this record — check packaging / ask a pharmacist."
-      />
-      <VerifiedListSection
-        title="Storage instructions"
-        medicine={medicine}
-        items={medicine.storageInstructions}
-        unverifiedMessage="Storage instructions not verified for this record — check packaging / ask a pharmacist."
-      />
-
-      <section aria-label="Source" className="space-y-2">
-        <h2 className="type-h2">Source</h2>
+      <section aria-labelledby="medicine-source-heading" className="space-y-2">
+        <h2 id="medicine-source-heading" className="type-h2">
+          Source &amp; verification
+        </h2>
         <Card>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <DetailField label="Source">{medicine.sourceName}</DetailField>
-            <DetailField label="Last verified">
-              {medicine.lastVerifiedAt ? (
-                <time dateTime={medicine.lastVerifiedAt}>
-                  {formatDemoScanDate(medicine.lastVerifiedAt)}
-                </time>
-              ) : (
-                'Not verified'
-              )}
-            </DetailField>
-            {medicine.sourceUrl ? (
-              <DetailField label="Source link">
-                <a
-                  href={medicine.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold text-primary-dark underline"
-                >
-                  View source
-                </a>
-              </DetailField>
-            ) : null}
-          </dl>
+          <SourceLabel medicine={medicine} />
         </Card>
       </section>
 
-      <Card className="border-accent bg-info-soft">
-        <div className="flex gap-3">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 h-6 w-6 shrink-0 text-primary-dark" />
-          <p className="type-body-sm text-text-primary">
-            Always verify the name and expiry date on the physical packaging. If you are uncertain
-            about a medicine, consult a qualified healthcare professional or pharmacist. MedAssist
-            AR never diagnoses, prescribes, or recommends dosage.
-          </p>
-        </div>
-      </Card>
+      <SafetyGuidance />
+
+      <ExpandableSection
+        title="How to read this page"
+        description="What “verified”, missing fields and packaging strength mean."
+      >
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li className="type-body-sm">
+            “Verified” means this record was checked against the source named above. It does not
+            mean the medicine is safe or right for you, and it is not a recommendation.
+          </li>
+          <li className="type-body-sm">
+            “Not available in this record” means the record does not contain that detail. The app
+            never guesses or fills in missing medicine information.
+          </li>
+          <li className="type-body-sm">
+            Packaging strength is the strength printed on the packaging. It is not an instruction on
+            how much to take.
+          </li>
+          <li className="type-body-sm">
+            Warnings and storage instructions are only listed when they come from a verified source.
+            If they are not listed here, that does not mean there are none — check the packaging
+            leaflet.
+          </li>
+          <li className="type-body-sm">
+            If this page and your physical packaging disagree, trust the packaging and ask a
+            pharmacist or healthcare professional.
+          </li>
+        </ul>
+      </ExpandableSection>
+
+      <ExpandableSection
+        title="Record metadata"
+        description="Technical details about this catalog record."
+      >
+        <dl className="grid gap-4 sm:grid-cols-2">
+          <div className="min-w-0">
+            <dt className="type-label text-text-secondary-strong">Record id</dt>
+            <dd className="type-body-sm mt-1 break-all">
+              <code>{medicine.id}</code>
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="type-label text-text-secondary-strong">Saved in My Medicines</dt>
+            <dd className="type-body-sm mt-1">{medicine.saved ? 'Yes' : 'No'}</dd>
+          </div>
+          {demoScan ? (
+            <>
+              <div className="min-w-0">
+                <dt className="type-label text-text-secondary-strong">Demo scan status</dt>
+                <dd className="mt-1.5">
+                  <Badge
+                    variant={demoScan.status === 'identified' ? 'success' : 'warning'}
+                    icon={
+                      demoScan.status === 'identified' ? (
+                        <CircleCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                      ) : (
+                        <TriangleAlert aria-hidden="true" className="h-3.5 w-3.5" />
+                      )
+                    }
+                  >
+                    {demoStatusLabel(demoScan.status)}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="type-label text-text-secondary-strong">Demo scan date</dt>
+                <dd className="type-body-sm mt-1">
+                  <time dateTime={demoScan.scannedAt}>
+                    {formatDemoScanDate(demoScan.scannedAt)}
+                  </time>
+                </dd>
+              </div>
+            </>
+          ) : null}
+        </dl>
+      </ExpandableSection>
     </>
   );
 }
 
 /**
- * /medicines/:id — structured detail for one catalog record (PROMPT 05).
+ * /medicines/:id — verified medicine information & safety details
+ * (PROMPT 09, rebuilt from the PROMPT 05 structured detail).
  *
  * Data comes through the `MedicineService` abstraction. Unknown ids get a
- * clear unknown-product state; nothing is invented for them.
+ * clear unknown-product state; nothing is invented for them. Warnings and
+ * storage text are shown only for verified records with sourced items;
+ * demo/unverified records show explicit uncertainty instead.
  */
 export function MedicineDetailPage({ service = medicineService }: { service?: MedicineService }) {
   const { id } = useParams<{ id: string }>();
@@ -307,19 +346,13 @@ export function MedicineDetailPage({ service = medicineService }: { service?: Me
           <EmptyState
             icon={Pill}
             title="Unknown medicine"
-            description="No medicine data exists for this id in the catalog, and no information is invented for it. Browse the catalog, or scan the packaging when the scanner arrives."
+            description="No medicine data exists for this id in the catalog, and no information is invented for it. Browse the catalog, or scan the packaging."
             action={
               <div className="flex flex-wrap justify-center gap-3">
-                <Link
-                  to="/medicines"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-dark px-5 text-body-sm font-semibold whitespace-nowrap text-surface shadow-card transition hover:bg-primary-darker"
-                >
+                <Link to="/medicines" className={primaryActionClass}>
                   Back to catalog
                 </Link>
-                <Link
-                  to="/scanner"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border bg-surface px-5 text-body-sm font-semibold whitespace-nowrap text-text-primary shadow-card transition hover:border-accent hover:bg-surface-secondary"
-                >
+                <Link to="/scanner" className={secondaryActionClass}>
                   <ScanLine aria-hidden="true" className="h-4 w-4" />
                   Scan a medicine
                 </Link>

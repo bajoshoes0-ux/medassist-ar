@@ -11,7 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 08 — medicine identification & matching engine, on the PROMPT 07
+PROMPT 09 — verified medicine information & safety details, on the
+PROMPT 08 medicine identification & matching engine, the PROMPT 07
 OCR medicine packaging recognition, the PROMPT 06
 smartphone camera & barcode scanner, the PROMPT 05
 medicine catalog, the PROMPT 04 dashboard,
@@ -160,6 +161,40 @@ verify-packaging / browse-catalog / ask-a-pharmacist guidance.
 Try it: manual barcode `2001000000012` → uncertain ParaNova candidate;
 OCR a label reading “ParaNova / Paracetamol / NovaCare Laboratories /
 500 mg” and submit → matched (still confirm against the packaging).
+
+## Medicine information & safety details (`/medicines/:id`)
+
+The detail page is a structured, accessible record view: overview header
+(brand, generic name, manufacturer, verification badge with its
+plain-language meaning), key facts, active ingredients, verified
+warnings, verified storage instructions, source & verification, and
+always-visible general safety guidance. Secondary detail (how to read
+the page, record metadata) sits in keyboard-operable expandable
+sections; safety and uncertainty are never hidden by default.
+
+Source-transparency rules, enforced by the components and tests:
+
+- Warnings and storage instructions are listed **only** when
+  `verificationStatus === "verified"` and the sourced list is
+  non-empty, attributed to the named source and last-verified date.
+  Otherwise the page states explicitly that there are no verified
+  warnings/storage instructions in the record, that this does **not**
+  mean none exist, and to check the packaging leaflet and ask a
+  pharmacist or healthcare professional. The app never creates warning
+  text that is absent from the source.
+- Demo records carry a banner: a fictitious record for demonstration —
+  not a real product, not medical information. “Verified” means checked
+  against the named source; it never means safe or right for a person.
+- Missing fields (strength, ingredients, barcode, source link,
+  verification date) show “Not available in this record” / “Not
+  verified / no verification date” and are never inferred. Strength is
+  labelled **packaging strength**, not an instruction on how much to
+  take.
+- The page gives no dosage recommendation, no start/stop advice and no
+  diagnosis, and cannot say whether a medicine is safe for you.
+- Actions: back to catalog, scan another medicine, and “View in AR”
+  (`/ar?medicine=<id>`), which currently lands on the AR placeholder
+  until the AR prompt implements it.
 
 Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
