@@ -1,5 +1,7 @@
 import { RouterProvider, type createBrowserRouter } from 'react-router';
 
+import { AuthProvider } from '../features/auth/AuthContext';
+import { UserDataProvider } from '../features/user/UserDataContext';
 import { LanguageProvider } from '../i18n/LanguageContext';
 import { router } from './router';
 
@@ -11,7 +13,11 @@ export interface AppProps {
 export function App({ router: providedRouter }: AppProps = {}) {
   return (
     <LanguageProvider>
-      <RouterProvider router={providedRouter ?? router} />
+      <AuthProvider>
+        <UserDataProvider>
+          <RouterProvider router={providedRouter ?? router} />
+        </UserDataProvider>
+      </AuthProvider>
     </LanguageProvider>
   );
 }

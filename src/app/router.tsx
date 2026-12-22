@@ -3,6 +3,7 @@ import { lazy } from 'react';
 import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
 
 import { AppShell } from '../components/layout/AppShell';
+import { ProtectedRoute } from '../features/auth/ProtectedRoute';
 
 /* Route pages are code-split; AppShell shows a Skeleton loading state. */
 const DashboardPage = lazy(() =>
@@ -41,6 +42,30 @@ const DesignSystemPage = lazy(() =>
     default: module.DesignSystemPage,
   })),
 );
+const FavoritesPage = lazy(() =>
+  import('../features/user/FavoritesPage').then((module) => ({
+    default: module.FavoritesPage,
+  })),
+);
+const HistoryPage = lazy(() =>
+  import('../features/user/HistoryPage').then((module) => ({ default: module.HistoryPage })),
+);
+const LoginPage = lazy(() =>
+  import('../features/auth/AuthPages').then((module) => ({ default: module.LoginPage })),
+);
+const RegisterPage = lazy(() =>
+  import('../features/auth/AuthPages').then((module) => ({ default: module.RegisterPage })),
+);
+const ForgotPasswordPage = lazy(() =>
+  import('../features/auth/AuthPages').then((module) => ({
+    default: module.ForgotPasswordPage,
+  })),
+);
+const ResetPasswordPage = lazy(() =>
+  import('../features/auth/AuthPages').then((module) => ({
+    default: module.ResetPasswordPage,
+  })),
+);
 const NotFoundPage = lazy(() =>
   import('../components/shared/NotFoundPage').then((module) => ({
     default: module.NotFoundPage,
@@ -57,7 +82,34 @@ export const routes: RouteObject[] = [
       { path: 'medicines', element: <MedicinesPage /> },
       { path: 'medicines/:id', element: <MedicineDetailPage /> },
       { path: 'ar', element: <ArPage /> },
-      { path: 'reminders', element: <RemindersPage /> },
+      {
+        path: 'reminders',
+        element: (
+          <ProtectedRoute>
+            <RemindersPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'favorites',
+        element: (
+          <ProtectedRoute>
+            <FavoritesPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'history',
+        element: (
+          <ProtectedRoute>
+            <HistoryPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: 'login', element: <LoginPage /> },
+      { path: 'register', element: <RegisterPage /> },
+      { path: 'forgot-password', element: <ForgotPasswordPage /> },
+      { path: 'reset-password', element: <ResetPasswordPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'design-system', element: <DesignSystemPage /> },
       { path: '*', element: <NotFoundPage /> },

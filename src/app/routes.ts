@@ -133,6 +133,25 @@ export function getRouteMeta(pathname: string): RouteMeta {
       descriptionKey: 'route.medicineDetailsDescription',
     };
   }
+  const personalMeta: Record<string, RouteMeta> = {
+    '/favorites': {
+      title: 'Favorites',
+      description: 'Medicines you saved for quick access.',
+      titleKey: 'favorites.title',
+      descriptionKey: 'route.favoritesDescription',
+    },
+    '/history': {
+      title: 'Scan history',
+      description: 'Your private identification history.',
+      titleKey: 'history.title',
+      descriptionKey: 'route.historyDescription',
+    },
+    '/login': { title: 'Sign in', titleKey: 'auth.loginTitle' },
+    '/register': { title: 'Create your account', titleKey: 'auth.registerTitle' },
+    '/forgot-password': { title: 'Reset your password', titleKey: 'auth.forgotTitle' },
+    '/reset-password': { title: 'Choose a new password', titleKey: 'auth.resetTitle' },
+  };
+  if (personalMeta[pathname]) return personalMeta[pathname];
   if (pathname === '/design-system') {
     return { title: 'Design system', description: 'Tokens and component showcase.' };
   }

@@ -10,7 +10,7 @@
  * ask-a-pharmacist guidance. Manual selection still requires the
  * packaging confirmation.
  */
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowRight, Pill, SearchX, TriangleAlert } from 'lucide-react';
 
@@ -19,6 +19,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import type { MedicineMatchResult, MedicineMatchStatus } from '../../services/matching';
 import { VerificationBadge } from '../medicines/VerificationBadge';
+import { useUserData } from '../user/UserDataContext';
 
 export interface MatchingResultsProps {
   result: MedicineMatchResult;
@@ -68,6 +69,8 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
   );
   const [confirmed, setConfirmed] = useState(false);
   const [rejected, setRejected] = useState(false);
+  const { service: userDataService } = useUserData();
+  const recordedRef = useRef<string | null>(null);
 
   const banner = STATUS_BANNER[result.status];
   const selected = result.candidates.find((candidate) => candidate.id === selectedId) ?? null;
@@ -286,7 +289,29 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
                   id={`${baseId}-confirm`}
                   type="checkbox"
                   checked={confirmed}
-                  onChange={(event) => setConfirmed(event.target.checked)}
+                  onChange={(event) => {
+                    setConfirmed(event.target.checked);
+                    // Record a minimal identification event once per
+                    // confirmed candidate (PROMPT 12): type, barcode
+                    // value and match status only — never raw OCR text
+                    // or images. Failure never blocks the safety gate.
+                    if (event.target.checked && recordedRef.current !== selected.id) {
+                      recordedRef.current = selected.id;
+                      void userDataService
+                        .recordScan({
+                          medicineKey: selected.id,
+                          medicineLabel: selected.brandName,
+                          scanType: result.input.barcode
+                            ? 'barcode'
+                            : result.input.ocrText
+                              ? 'ocr'
+                              : 'manual',
+                          barcodeValue: result.input.barcode ?? null,
+                          matchedStatus: result.status,
+                        })
+                        .catch(() => undefined);
+                    }
+                  }}
                   aria-describedby={`${baseId}-confirm-hint`}
                   className="mt-1 h-5 w-5 shrink-0 accent-primary-dark"
                 />

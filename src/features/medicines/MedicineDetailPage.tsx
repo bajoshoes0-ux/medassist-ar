@@ -17,6 +17,7 @@ import {
 } from '../../data/demo/demoData';
 import { Disclaimer } from '../../components/shared/Disclaimer';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { FavoriteButton } from '../user/FavoriteButton';
 import { VoiceControls } from '../voice/VoiceControls';
 import { buildMedicineSpeech, buildWarningsSpeech } from '../voice/spokenText';
 import { Alert } from '../../components/ui/Alert';
@@ -137,6 +138,7 @@ function MedicineDetails({ medicine }: { medicine: Medicine }) {
             <Box aria-hidden="true" className="h-4 w-4" />
             {t('detail.viewInAr')}
           </Link>
+          <FavoriteButton medicine={medicine} />
         </nav>
         <p className="type-body-sm text-text-secondary-strong">
           “View in AR” opens the AR experience with this record selected. The overlays show this

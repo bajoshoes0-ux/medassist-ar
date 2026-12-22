@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   ArrowRight,
@@ -24,6 +25,9 @@ import type { TranslationKey } from '../../i18n/translations';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import { cn } from '../../utils/cn';
+import type { UserDataStats } from '../../services/userData/types';
+import { DataModeBadge } from '../user/DataModeNotice';
+import { useUserData } from '../user/UserDataContext';
 import { ScannerIllustration } from './ScannerIllustration';
 
 /* Link styled as a design-system button (navigation, not an action). */
@@ -75,8 +79,35 @@ function DemoDataBadge() {
 
 export function DashboardPage() {
   const { t } = useLanguage();
+  const { service: userDataService, mode: userDataMode } = useUserData();
+  const [personalStats, setPersonalStats] = useState<UserDataStats | null>(null);
+  useEffect(() => {
+    let active = true;
+    userDataService
+      .getStats()
+      .then((stats) => {
+        if (active) setPersonalStats(stats);
+      })
+      .catch(() => {
+        if (active) setPersonalStats(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userDataService]);
   const recentScans = getDemoRecentScans(4);
   const stats = getDemoStats();
+  const personalStatItems = personalStats
+    ? [
+        { label: t('dashboard.totalScans'), value: personalStats.totalScans, icon: ScanLine },
+        { label: t('dashboard.savedMedicines'), value: personalStats.savedMedicines, icon: Pill },
+        {
+          label: t('dashboard.activeReminders'),
+          value: personalStats.activeReminders,
+          icon: BellRing,
+        },
+      ]
+    : [];
 
   const statItems = [
     { label: t('dashboard.totalScans'), value: stats.totalScans, icon: ScanLine },
@@ -256,6 +287,35 @@ export function DashboardPage() {
               <h3 className="type-label mt-1 text-text-secondary-strong">{stat.label}</h3>
             </Card>
           ))}
+        </div>
+      </section>
+
+      {/* 7 — Personal activity (private account data or local/demo data,
+          always labelled and kept separate from the demonstration stats) */}
+      <section aria-labelledby="personal-statistics-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="personal-statistics-heading" className="type-h2">
+            {t('dashboard.personalActivity')}
+          </h2>
+          <DataModeBadge mode={userDataMode} />
+        </div>
+        <p className="type-body-sm text-text-secondary-strong">{t('dashboard.personalBody')}</p>
+        <div className="grid grid-cols-3 gap-3">
+          {personalStatItems.map((stat) => (
+            <Card key={stat.label} padding="sm" className="text-center sm:p-5">
+              <stat.icon aria-hidden="true" className="mx-auto h-6 w-6 text-primary-dark" />
+              <p className="type-display mt-2 text-primary-dark">{stat.value}</p>
+              <h3 className="type-label mt-1 text-text-secondary-strong">{stat.label}</h3>
+            </Card>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/history" className={cn(linkButtonBase, linkButtonSecondary)}>
+            {t('dashboard.viewHistory')}
+          </Link>
+          <Link to="/favorites" className={cn(linkButtonBase, linkButtonSecondary)}>
+            {t('dashboard.viewFavorites')}
+          </Link>
         </div>
       </section>
 

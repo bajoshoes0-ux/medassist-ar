@@ -124,9 +124,12 @@ describe('DashboardPage', () => {
     renderDashboard();
     const stats = getDemoStats();
 
-    const section = screen.getByRole('region', { name: /your activity/i });
+    const section = screen.getByRole('region', { name: 'Your activity' });
     expect(within(section).getByText(/demonstration data/i)).toBeInTheDocument();
-    expect(within(section).getByText(/real user data is not connected yet/i)).toBeInTheDocument();
+    expect(within(section).getByText(/separate from your own activity below/i)).toBeInTheDocument();
+    // Personal stats are a separate, labelled section (PROMPT 12).
+    const personal = screen.getByRole('region', { name: /your personal activity/i });
+    expect(within(personal).getByText(/local data — this device only/i)).toBeInTheDocument();
     expect(within(section).getByText(String(stats.totalScans))).toBeInTheDocument();
     expect(within(section).getByText(String(stats.savedMedicines))).toBeInTheDocument();
     expect(within(section).getByText(String(stats.activeReminders))).toBeInTheDocument();

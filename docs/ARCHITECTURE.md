@@ -1,4 +1,4 @@
-# MedAssist AR — Architecture (PROMPT 01–11)
+# MedAssist AR — Architecture (PROMPT 01–12)
 
 This document describes only what is implemented in PROMPT 01–10.
 Reminders and settings behaviour are placeholders for later prompts.
@@ -527,3 +527,48 @@ notes, spoken-builder safety (demo uncertainty, verified verbatim,
 unverified text never read), language switch lang/dir/strings,
 persistence, Arabic RTL dashboard render, Settings language/text-size.
 Browser voice availability varies; Arabic voices depend on the device.
+
+## Supabase integration & user features (PROMPT 12)
+
+Two labelled modes, chosen by env (`src/lib/supabaseClient.ts`):
+Supabase configured (`VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`,
+validated, placeholders rejected, lazy singleton, never crashes when
+absent) vs local/demo mode. Only the public anon key is used in the
+browser; the service-role key must never appear in frontend code or the
+repo — Row Level Security is the enforcement layer.
+
+- Schema: `supabase/migrations/0001_initial_schema.sql` (+ setup in
+  `supabase/README.md`). Public `medicines` reference table (mirrors the
+  `Medicine` model, unique barcode, verification-status check, public
+  SELECT only, no client write policies); private `profiles`
+  (auto-created by `handle_new_user` trigger), `scan_history` (minimal
+  metadata — no raw OCR/images/prescriptions), `reminders` (user-entered,
+  deliberately no dosage column), `favorite_medicines` (exactly one of
+  `medicine_id` FK / `demo_medicine_key`, generated `medicine_key` +
+  unique `(user_id, medicine_key)` so demo records never masquerade as
+  real ones). RLS on every table: own-row CRUD with `WITH CHECK` for
+  private tables; `updated_at` triggers.
+- Auth: `AuthProvider` (injectable client for tests) wraps supabase-js
+  session persistence + `onAuthStateChange`; `/login`, `/register`,
+  `/forgot-password`, `/reset-password` (recovery redirect handled by
+  `detectSessionInUrl` + `updateUser`); validation + friendly,
+  non-leaking errors; email-confirmation note. In local mode auth pages
+  show the honest setup notice. `ProtectedRoute` redirects personal
+  routes (`/reminders`, `/favorites`, `/history`) to `/login` only when
+  configured. Profile menu shows guest vs account email + sign-out.
+- Personal data: one `UserDataService` interface
+  (`src/services/userData/`) with Supabase (user-scoped queries, RLS
+  behind them) and localStorage implementations sharing validation and
+  length caps that mirror the SQL CHECKs. `UserDataProvider` picks
+  Supabase only when configured AND signed in, caches favorites for
+  catalog/detail save buttons. Scan history records a minimal event when
+  the packaging-confirmation gate is checked in `MatchingResults`
+  (once per candidate, failure never blocks the gate). Dashboard shows
+  demonstration stats and personal stats separately, each labelled
+  (Demonstration / Private / Local). Reminders are in-app only — no
+  browser notifications are scheduled, stated on the page.
+- i18n: auth/favorites/history/reminders/data-mode core strings in
+  EN/FR/AR; deeper guidance remains English per PROMPT 11 coverage.
+- Honest limit: no live Supabase project was available, so Auth/RLS are
+  verified by mocked-client tests (auth calls, query shapes), static
+  SQL assertions and review — not against a real project.

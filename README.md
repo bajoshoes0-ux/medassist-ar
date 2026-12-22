@@ -11,7 +11,9 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 11 — voice guidance & accessibility (EN/FR/AR + RTL), on the
+PROMPT 12 — Supabase integration & user features (auth, favorites,
+scan history, reminders; local/demo mode without credentials), on the
+PROMPT 11 voice guidance & accessibility (EN/FR/AR + RTL), the
 PROMPT 10 interactive medicine AR experience, the
 PROMPT 09 verified medicine information & safety details, the PROMPT 08 medicine identification & matching engine, the PROMPT 07
 OCR medicine packaging recognition, the PROMPT 06
@@ -39,7 +41,9 @@ tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
 Settings (`/settings`) now offers language (English / Français /
 العربية with right-to-left layout), text size and accessibility
-information; Reminders remains a clearly marked placeholder.
+information. Reminders, Favorites and Scan history are real personal
+features (private account data with Supabase configured, clearly
+labelled local data otherwise — see below).
 
 ## Barcode scanner (`/scanner`)
 
@@ -258,7 +262,8 @@ the **selected catalog record only**.
 
 Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`,
-`/ar?medicine=demo-paracetamol-tablets`, `/reminders`, `/settings`,
+`/ar?medicine=demo-paracetamol-tablets`, `/reminders`, `/favorites`,
+`/history`, `/login`, `/settings`,
 and `/design-system` for the live component showcase (palette,
 typography and every component in its states).
 
@@ -293,6 +298,31 @@ standard/large text-size choice. Accessibility: skip-to-content link,
 labelled landmarks, visible focus, ≥44px targets, `aria-live` voice
 status, and global reduced-motion support.
 
+## Accounts & personal data — Supabase (PROMPT 12)
+
+Favorites (save/unsave from the catalog and detail pages), scan history
+(minimal identification events recorded when you confirm a packaging
+match — no OCR text, photos or prescription documents) and reminders
+(create/edit/delete/enable; entered by you from your own prescription
+or leaflet, **no dosage field anywhere**) work in two labelled modes:
+
+- **Local/demo mode (default, no setup):** stored in this browser only,
+  labelled "Local data — this device only". Auth pages explain the
+  setup instead of pretending accounts exist.
+- **Supabase mode:** set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`
+  from your own project after running
+  `supabase/migrations/0001_initial_schema.sql`. Email/password auth
+  (`/login`, `/register`, `/forgot-password`, `/reset-password`),
+  private rows enforced by Row Level Security, public `medicines`
+  reference table (client read-only). Personal routes redirect to
+  `/login` only in this mode. **Never** put the service-role key in the
+  frontend — it bypasses RLS.
+
+Full setup steps, schema summary and honest limits (live Auth/RLS is
+unverifiable until you connect your project; reminders are in-app only,
+no browser notifications are scheduled):
+[supabase/README.md](supabase/README.md).
+
 ## Tech stack
 
 - React, Vite, TypeScript (strict)
@@ -303,6 +333,7 @@ status, and global reduced-motion support.
 - Tesseract.js (lazy-loaded only when OCR mode runs; worker/core/
   language data from the jsDelivr CDN on first use, image processed
   locally)
+- Supabase JS (`@supabase/supabase-js`, only used when configured)
 - Lucide React
 - ESLint, Prettier
 - Vitest, React Testing Library
@@ -342,7 +373,11 @@ cp .env.example .env.local
 ```
 
 Only `VITE_*` variables are exposed to the browser and they are public —
-never put secrets, API keys or tokens in them.
+never put secrets in them. In particular the Supabase **service-role
+key must never appear in frontend env files or code**; only the public
+anon key (`VITE_SUPABASE_ANON_KEY`) belongs there, with Row Level
+Security as the enforcement layer. `.env*` is git-ignored except
+`.env.example` (placeholders only).
 
 ## Project structure
 
@@ -365,6 +400,8 @@ medassist-ar/
 │   │   ├── medicines/
 │   │   ├── ar/
 │   │   ├── voice/      # speechSynthesis guidance + spoken-text builder
+│   │   ├── auth/       # Supabase auth context + pages, protected routes
+│   │   ├── user/       # Favorites/history pages, data-mode labels
 │   │   ├── reminders/
 │   │   └── settings/
 │   ├── hooks/
@@ -375,6 +412,7 @@ medassist-ar/
 │   ├── utils/
 │   ├── styles/         # Global CSS + Tailwind theme
 │   └── main.tsx
+├── supabase/           # SQL migration (schema + RLS) + setup README
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   └── DESIGN_SYSTEM.md

@@ -4,6 +4,7 @@ import { ArrowRight, Pill } from 'lucide-react';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
 import type { Medicine } from '../../types/medicine';
+import { FavoriteButton } from '../user/FavoriteButton';
 import { VerificationBadge } from './VerificationBadge';
 
 /** One medicine in the catalog grid. Demo records are always labelled. */
@@ -52,6 +53,9 @@ export function MedicineCard({ medicine }: { medicine: Medicine }) {
         View details
         <ArrowRight aria-hidden="true" className="h-4 w-4" />
       </Link>
+      <div className="mt-3">
+        <FavoriteButton medicine={medicine} />
+      </div>
     </Card>
   );
 }
