@@ -7,6 +7,7 @@ import { MedicinesPage } from '../features/medicines/MedicinesPage';
 import { RemindersPage } from '../features/reminders/RemindersPage';
 import { ScannerPage } from '../features/scanner/ScannerPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { DesignSystemPage } from '../features/design-system/DesignSystemPage';
 import { NotFoundPage } from '../components/shared/NotFoundPage';
 
 export const router = createBrowserRouter([
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
       { path: 'ar', element: <ArPage /> },
       { path: 'reminders', element: <RemindersPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'design-system', element: <DesignSystemPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

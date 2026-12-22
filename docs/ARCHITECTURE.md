@@ -1,6 +1,6 @@
-# MedAssist AR — Architecture (PROMPT 01)
+# MedAssist AR — Architecture (PROMPT 01–02)
 
-This document describes only what is implemented in PROMPT 01. Scanner, OCR,
+This document describes only what is implemented in PROMPT 01–02. Scanner, OCR,
 AR, reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
@@ -19,7 +19,8 @@ src/
   app/          Entry composition: App, router, route metadata
   assets/       Bundled static assets (empty for now)
   components/
-    ui/         Small reusable primitives (Card, Badge)
+    ui/         Design-system components (Button, Input, Modal, Tabs, …)
+    design-system/  Live showcase page at /design-system (kept route)
     layout/     Application shell (header, desktop + mobile navigation)
     shared/     Cross-feature components (Disclaimer, PlaceholderPage, NotFound)
   features/     One folder per product area, each owning its page
@@ -48,16 +49,25 @@ src/
 
 ## Routing
 
-| Path         | Page      |
-| ------------ | --------- |
-| `/`          | Dashboard |
-| `/scanner`   | Scanner   |
-| `/medicines` | Medicines |
-| `/ar`        | AR View   |
-| `/reminders` | Reminders |
-| `/settings`  | Settings  |
-| `*`          | Not found |
+| Path             | Page                   |
+| ---------------- | ---------------------- |
+| `/`              | Dashboard              |
+| `/scanner`       | Scanner                |
+| `/medicines`     | Medicines              |
+| `/ar`            | AR View                |
+| `/reminders`     | Reminders              |
+| `/settings`      | Settings               |
+| `/design-system` | Design system showcase |
+| `*`              | Not found              |
 
 Route metadata (label, description, icon) is centralised in
 `src/app/routes.ts` and drives both navigation bars and the dashboard
 module cards.
+
+## Design system (PROMPT 02)
+
+Tokens live in `src/styles/index.css` (`@theme`) with a TypeScript mirror
+in `src/styles/tokens.ts`; components consume token utilities only, never
+raw hex values. Inter is bundled via `@fontsource-variable/inter`. See
+[DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the palette, measured WCAG
+contrast ratios, typography, component inventory and usage rules.

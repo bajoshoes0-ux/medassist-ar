@@ -11,10 +11,14 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 01 — project initialization and architecture. The application shell,
-routing and placeholder pages are in place; scanner, OCR, AR, reminders and
-settings features arrive in later prompts and are clearly marked as
-placeholders.
+PROMPT 02 — design system and visual identity. The application shell,
+routing and placeholder pages from PROMPT 01 now use a complete token-based
+design system (light teal palette, Inter typography, 15 reusable accessible
+components). Scanner, OCR, AR, reminders and settings features arrive in
+later prompts and are clearly marked as placeholders.
+
+Open `/design-system` in the running app for the live component showcase
+(palette, typography and every component in its states).
 
 ## Tech stack
 
@@ -90,10 +94,13 @@ medassist-ar/
 │   ├── styles/         # Global CSS + Tailwind theme
 │   └── main.tsx
 ├── docs/
-│   └── ARCHITECTURE.md
+│   ├── ARCHITECTURE.md
+│   └── DESIGN_SYSTEM.md
 ├── .env.example
 ├── index.html
 └── package.json
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture notes.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture notes and
+[docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for design tokens, measured
+contrast ratios and component usage.

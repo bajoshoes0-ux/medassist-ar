@@ -1,21 +1,138 @@
 @import 'tailwindcss';
 
+/*
+ * MedAssist AR design tokens (PROMPT 02).
+ * Single runtime source of truth: every colour, radius and shadow used by
+ * components comes from here via Tailwind utilities (bg-primary, …).
+ * The user's palette is kept exact; derived "-strong"/"-soft" variants are
+ * documented in docs/DESIGN_SYSTEM.md with measured WCAG contrast ratios.
+ */
 @theme {
-  --font-sans: Inter, ui-sans-system, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-ink-900: #0f172a;
-  --color-ink-600: #475569;
+  --font-sans:
+    'Inter Variable', Inter, ui-sans-system, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+
+  /* Palette (exact, from the design brief) */
+  --color-primary: #2a9d8f;
+  --color-primary-dark: #217c73;
+  --color-background: #f7faf9;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #edf5f3;
+  --color-text-primary: #243b3a;
+  --color-text-secondary: #738583;
+  --color-border: #e3ece9;
+  --color-success: #3a9d75;
+  --color-warning: #e9a23b;
+  --color-error: #d96b6b;
+  --color-accent: #a8dccf;
+
+  /* Derived accessible variants (see docs/DESIGN_SYSTEM.md) */
+  --color-primary-darker: #1b655d;
+  --color-text-secondary-strong: #526b68;
+  --color-success-strong: #256b4e;
+  --color-success-soft: #eaf5f0;
+  --color-warning-strong: #8a5a12;
+  --color-warning-soft: #fcf1de;
+  --color-error-strong: #a63d3d;
+  --color-error-soft: #faecec;
+  --color-info-soft: #e6f2f0;
+
+  /* Type scale */
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: 2rem;
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.015em;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.25;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.35;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.55;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.45;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+
+  /* Radius scale */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+
+  /* Subtle shadows, tinted with text-primary */
+  --shadow-card: 0 1px 2px rgb(36 59 58 / 0.05), 0 4px 16px rgb(36 59 58 / 0.04);
+  --shadow-raised: 0 2px 4px rgb(36 59 58 / 0.06), 0 12px 32px rgb(36 59 58 / 0.08);
+  --shadow-overlay: 0 8px 16px rgb(36 59 58 / 0.1), 0 24px 64px rgb(36 59 58 / 0.16);
 }
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-text-primary antialiased;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-text-primary);
+  }
+
+  /* One consistent, clearly visible focus indicator everywhere. */
+  :focus-visible {
+    outline: 3px solid var(--color-primary-dark);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-body {
-  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+@layer components {
+  /* Typography roles — use these instead of ad-hoc size/weight combos. */
+  .type-display {
+    @apply text-display font-bold;
+  }
+  .type-h1 {
+    @apply text-h1 font-bold;
+  }
+  .type-h2 {
+    @apply text-h2 font-semibold;
+  }
+  .type-h3 {
+    @apply text-h3 font-semibold;
+  }
+  .type-body {
+    @apply text-body;
+  }
+  .type-body-sm {
+    @apply text-body-sm;
+  }
+  .type-caption {
+    @apply text-caption text-text-secondary-strong;
+  }
+  .type-label {
+    @apply text-label font-medium;
+  }
+  .type-overline {
+    @apply text-caption font-semibold tracking-widest text-primary-dark uppercase;
+  }
 }

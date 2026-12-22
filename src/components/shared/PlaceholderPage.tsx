@@ -21,26 +21,26 @@ export function PlaceholderPage({
     <div className="space-y-5">
       <header className="space-y-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-700 text-white">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-dark text-surface shadow-card">
             <Icon aria-hidden="true" className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-            <Badge>Coming in a later prompt</Badge>
+            <h1 className="type-h1">{title}</h1>
+            <Badge variant="warning">Coming in a later prompt</Badge>
           </div>
         </div>
-        <p className="leading-relaxed text-slate-600">{description}</p>
+        <p className="type-body text-text-secondary-strong">{description}</p>
       </header>
 
       <Card>
-        <h2 className="mb-3 font-semibold">Planned for this module</h2>
-        <ul className="list-disc space-y-2 pl-5 text-slate-600">
+        <h2 className="type-h3 mb-3">Planned for this module</h2>
+        <ul className="type-body-sm list-disc space-y-2 pl-5 text-text-secondary-strong">
           {plannedFeatures.map((feature) => (
             <li key={feature}>{feature}</li>
           ))}
         </ul>
-        <p className="mt-4 text-sm text-slate-500">
-          This page is an honest placeholder from PROMPT 01 — the feature is not implemented yet.
+        <p className="type-caption mt-4">
+          This page is an honest placeholder — the feature is not implemented yet.
         </p>
       </Card>
 
