@@ -12,11 +12,22 @@ export interface TabsProps {
   items: TabItem[];
   ariaLabel: string;
   defaultTabId?: string;
+  /** Controlled active tab id (e.g. synced with a URL search param). */
+  activeId?: string;
+  onActiveIdChange?: (id: string) => void;
   className?: string;
 }
 
-export function Tabs({ items, ariaLabel, defaultTabId, className }: TabsProps) {
-  const [activeId, setActiveId] = useState(defaultTabId ?? items[0]?.id);
+export function Tabs({
+  items,
+  ariaLabel,
+  defaultTabId,
+  activeId: controlledActiveId,
+  onActiveIdChange,
+  className,
+}: TabsProps) {
+  const [uncontrolledActiveId, setUncontrolledActiveId] = useState(defaultTabId ?? items[0]?.id);
+  const activeId = controlledActiveId ?? uncontrolledActiveId;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const activeIndex = Math.max(
     0,
@@ -26,7 +37,8 @@ export function Tabs({ items, ariaLabel, defaultTabId, className }: TabsProps) {
   const selectTab = (index: number, focus = false) => {
     const item = items[index];
     if (!item) return;
-    setActiveId(item.id);
+    setUncontrolledActiveId(item.id);
+    onActiveIdChange?.(item.id);
     if (focus) tabRefs.current[index]?.focus();
   };
 
@@ -86,7 +98,9 @@ export function Tabs({ items, ariaLabel, defaultTabId, className }: TabsProps) {
           hidden={index !== activeIndex}
           className="pt-4"
         >
-          {item.content}
+          {/* Only the active panel mounts, so heavy/lazy tab content
+              (e.g. OCR) loads on open and cleans up on leave. */}
+          {index === activeIndex ? item.content : null}
         </div>
       ))}
     </div>

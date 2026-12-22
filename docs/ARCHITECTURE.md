@@ -1,7 +1,7 @@
-# MedAssist AR — Architecture (PROMPT 01–06)
+# MedAssist AR — Architecture (PROMPT 01–07)
 
-This document describes only what is implemented in PROMPT 01–06. OCR,
-AR, reminders and settings behaviour are placeholders for later prompts.
+This document describes only what is implemented in PROMPT 01–07. AR,
+reminders and settings behaviour are placeholders for later prompts.
 
 ## Stack
 
@@ -11,6 +11,8 @@ AR, reminders and settings behaviour are placeholders for later prompts.
 - ZXing (`@zxing/browser` + `@zxing/library`) for camera barcode
   decoding, imported only by the lazy scanner route so the main/dashboard
   bundles do not carry it
+- Tesseract.js for OCR, dynamically imported only on the first OCR run
+  inside the lazy OCR panel chunk
 - Lucide React icons
 - ESLint (flat config) + Prettier
 - Vitest + React Testing Library (jsdom)
@@ -223,3 +225,57 @@ states: permission denied (`NotAllowedError`), no camera
 or localhost / no `mediaDevices`) — each with retry where sensible and
 the manual-entry fallback. Decoding is local in the browser; this
 implementation uploads no camera frames.
+
+## OCR packaging recognition (PROMPT 07)
+
+The Scanner page has Barcode | OCR text mode tabs (design-system `Tabs`,
+now controlled + only the active panel mounts), deep-linkable via
+`/scanner?mode=ocr` (barcode is the default). `OcrPanel` is
+`React.lazy` inside the scanner route and `tesseract.js` is a dynamic
+import inside `ocrService`, so neither lands in the main, dashboard,
+catalog or barcode chunks (verified in the build output: separate
+`OcrPanel-*.js` and Tesseract chunks).
+
+`src/features/scanner/ocr/`:
+
+- `ocrTypes.ts` — languages (`eng`/`fra`/`ara`, default eng+fra),
+  `OcrCandidates`, and the typed `OcrSubmission`
+  `{originalText, correctedText, candidates, languages}` that PROMPT 08
+  matching will consume.
+- `ocrCandidates.ts` — pure, transparent heuristics: product name
+  (first plausible line, trailing strength stripped), manufacturer
+  (explicit label or company-hint line), active ingredients (only from
+  an explicit EN/FR/AR label), strength (number+unit pattern, reported
+  as text found, never a dosage instruction), other visible text.
+  Only text actually present is proposed; missing fields stay empty.
+- `ocrImage.ts` — file validation (PNG/JPEG/WebP/BMP/GIF, 10 MB cap,
+  distinct unsupported/oversize/empty states), pure sizing
+  (`computeOcrTargetSize`: cap 2000px, upscale small images ≤2×), and
+  local canvas preprocessing (grayscale + contrast stretch, bounded
+  pixel work, original preview kept) with approximate
+  brightness/contrast hints — explicitly not blur detection. Decode
+  failure is a distinct error.
+- `ocrService.ts` — one lazily created Tesseract worker, reused for the
+  session and reinitialized on language change, terminated on
+  cancel/mode-leave/unmount; concurrent recognitions are rejected;
+  logger progress (status + %) is forwarded; empty text is a normal
+  result. With Tesseract.js defaults the worker script, WASM core and
+  language data load from the jsDelivr CDN on first use (first OCR
+  needs network, then cached); the image itself is processed locally
+  in the worker and never uploaded.
+- `OcrPanel.tsx` — capture (`accept="image/*" capture="environment"`)
+  and upload inputs plus drag-drop, preview with object-URL revocation
+  on replace/remove/unmount, language selection, preprocessing toggle,
+  progress bar (aria-live) with cancel, retry after failure/empty,
+  raw-verbatim + editable corrected text (counts, copy, re-extract),
+  editable unverified candidate fields, and submit-for-matching:
+  catalog search by corrected product name via `MedicineService`,
+  provisional matches behind the same packaging-comparison
+  confirmation gate as barcodes. The demo catalog is stated to be
+  non-authoritative; OCR is extraction, not verification, and nothing
+  diagnoses, prescribes or infers dosage/warnings/ingredients.
+
+Tests mock Tesseract (no network): service text/progress/failure/
+empty/reuse/concurrent/cancel, EN+FR candidate heuristics, sizing,
+file validation, and the full upload → preview → run → edit → submit
+provisional-match UI flow including language selection and deep link.

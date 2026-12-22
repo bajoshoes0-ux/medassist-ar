@@ -11,7 +11,8 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 06 — smartphone camera & barcode scanner, on the PROMPT 05
+PROMPT 07 — OCR medicine packaging recognition, on the PROMPT 06
+smartphone camera & barcode scanner, the PROMPT 05
 medicine catalog, the PROMPT 04 dashboard,
 the PROMPT 03 responsive layout/navigation and the PROMPT 02 design
 system (light teal palette, Inter typography, 15 reusable accessible
@@ -33,8 +34,8 @@ Data reaches the UI through a `MedicineService` abstraction
 replace later. Desktop gets a left sidebar + top header; mobile and
 tablet get a compact header and a bottom navigation bar with a raised
 central Scanner action (Settings lives in the guest profile menu).
-OCR, AR, reminders and settings features arrive in later prompts and
-are clearly marked as placeholders.
+AR, reminders and settings features arrive in later prompts and are
+clearly marked as placeholders.
 
 ## Barcode scanner (`/scanner`)
 
@@ -81,7 +82,49 @@ another screen and scan it with the camera.
 4. Also try manual entry with `2001000000012`, denying camera
    permission, and switching cameras if your phone offers several.
 
-Routes to try: `/`, `/scanner`, `/medicines`,
+## OCR text recognition (`/scanner?mode=ocr`)
+
+The Scanner page has **Barcode | OCR text** mode tabs (`/scanner`
+defaults to barcode; `/scanner?mode=ocr` deep-links OCR). Photograph
+the packaging with the rear camera, upload an image, or drag and drop
+one (PNG/JPEG/WebP/BMP/GIF, max 10 MB), pick OCR languages, and run
+OCR. The OCR panel and Tesseract.js are lazy-loaded only when OCR mode
+is opened / first run — they are not in the main, dashboard or catalog
+bundles.
+
+- **Languages:** English (`eng`), French (`fra`) and Arabic (`ara`),
+  combinable. Default is **eng+fra** (Moroccan packaging is commonly
+  French, product names often English). Arabic OCR is often poor,
+  especially on small or stylised text — check every word. More
+  languages are slower.
+- **Local processing, first-load network:** the image is processed
+  locally in your browser (Tesseract in a Web Worker) and is **not
+  uploaded**. With Tesseract.js defaults the worker script, WASM core
+  and language data download from the jsDelivr CDN on the **first**
+  OCR run, so that first run needs a network connection; they are
+  cached afterwards.
+- **Preprocessing:** optional (default on) local grayscale + contrast
+  enhancement; small photos are upscaled, very large ones capped. The
+  original preview is unchanged. Approximate brightness/contrast hints
+  may suggest better lighting — they are not blur detection.
+- **Unverified extraction:** raw OCR text is kept verbatim next to an
+  editable corrected text. Candidate fields (product name,
+  manufacturer, active ingredients, strength-as-text-found, other
+  visible text) are transparent heuristics that only propose text
+  actually read — empty means "Not detected", never guessed. Strength
+  is text found on the packaging, **never a dosage instruction**.
+  Check every field against the physical packaging.
+- **Provisional matching:** submitting the corrected info searches the
+  catalog by corrected product name and shows possible matches that
+  stay unverified behind the same packaging-comparison confirmation as
+  the barcode flow. The catalog is fictitious demo data, **not** an
+  authoritative record; OCR + a match do not prove identity.
+- **Tips:** fill the frame with the packaging, keep it straight, well
+  lit and in focus, avoid glare. If no text is read, retry with a
+  better photo or type the text manually — manual typing always works.
+  Progress is shown with a status + percentage and can be cancelled.
+
+Routes to try: `/`, `/scanner`, `/scanner?mode=ocr`, `/medicines`,
 `/medicines/demo-paracetamol-tablets`, `/ar`, `/reminders`, `/settings`,
 and `/design-system` for the live component showcase (palette,
 typography and every component in its states).
@@ -93,6 +136,9 @@ typography and every component in its states).
 - React Router
 - ZXing (`@zxing/browser` + `@zxing/library`, lazy-loaded with the
   scanner route only)
+- Tesseract.js (lazy-loaded only when OCR mode runs; worker/core/
+  language data from the jsDelivr CDN on first use, image processed
+  locally)
 - Lucide React
 - ESLint, Prettier
 - Vitest, React Testing Library
