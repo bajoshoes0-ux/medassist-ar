@@ -47,6 +47,21 @@ describe('App layout and navigation', () => {
     expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
   });
 
+  // PROMPT 13 QA: personal + auth routes were only covered indirectly.
+  // In local/demo mode (no Supabase env in tests) personal routes render
+  // with local data instead of redirecting, and auth pages explain setup.
+  it.each([
+    ['/favorites', 'Favorites'],
+    ['/history', 'Scan history'],
+    ['/login', 'Sign in'],
+    ['/register', 'Create your account'],
+    ['/forgot-password', 'Reset your password'],
+    ['/reset-password', 'Choose a new password'],
+  ])('renders the %s route heading in local/demo mode', async (path, heading) => {
+    renderAt(path);
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+  });
+
   it('mobile bottom nav has a central Scanner link and correct hrefs', async () => {
     renderAt('/');
     await screen.findByRole('heading', { name: /welcome to medassist ar/i });

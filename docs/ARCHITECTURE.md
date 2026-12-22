@@ -1,7 +1,9 @@
-# MedAssist AR — Architecture (PROMPT 01–12)
+# MedAssist AR — Architecture (PROMPT 01–13)
 
-This document describes only what is implemented in PROMPT 01–10.
-Reminders and settings behaviour are placeholders for later prompts.
+This document describes what is implemented across PROMPT 01–13 (the
+complete roadmap). Deployment preparation is in
+[DEPLOYMENT.md](DEPLOYMENT.md); final QA evidence and honest untested
+areas are in [QA_REPORT.md](QA_REPORT.md).
 
 ## Stack
 
@@ -572,3 +574,40 @@ repo — Row Level Security is the enforcement layer.
 - Honest limit: no live Supabase project was available, so Auth/RLS are
   verified by mocked-client tests (auth calls, query shapes), static
   SQL assertions and review — not against a real project.
+
+## Final QA, optimization & deployment preparation (PROMPT 13)
+
+- QA: full functional audit via the test suite (242 tests) plus a
+  headless-Chromium walk of all 18 routes and a 360/390/768/1280
+  responsive matrix over the six key pages (no horizontal overflow,
+  no console errors). Findings, fixes and the tested-vs-untested
+  matrix live in [QA_REPORT.md](QA_REPORT.md).
+- Lazy-loading fixes: Supabase config detection split into
+  `src/lib/supabaseConfig.ts` (no supabase-js import) so
+  `AuthContext` dynamic-imports `src/lib/supabaseClient.ts` only when
+  credentials are configured (initial JS 632 kB → 413 kB). ZXing moved
+  behind `src/features/scanner/zxingReader.ts`, dynamic-imported on
+  the first "Start scanning" press; `useBarcodeScanner`'s reader
+  factory may now be async and the reader supplies its own format
+  labels (ScannerPage chunk 515 kB → 37 kB). Tesseract was already
+  dynamic-imported on first OCR run; routes were already code-split
+  with skeleton fallbacks.
+- Security hardening: Supabase user-data errors are generic in the UI
+  (no raw PostgREST/RLS detail), the medicine source link uses
+  `rel="noopener noreferrer"` with http(s)-only rendering
+  regression-tested, and the migration constrains `source_url` to
+  http(s) and `model_url` to https.
+- Test robustness: Testing Library `asyncUtilTimeout` raised to 5 s in
+  `src/test/setup.ts` after a lazy-route assertion flaked at the 1 s
+  default under parallel load; personal/auth routes gained direct
+  heading tests.
+- Deployment: `vercel.json` (Vite preset, `npm run build`, `dist`,
+  SPA rewrite to `index.html`, security headers with
+  `Permissions-Policy: camera=(self)`, immutable hashed-asset
+  caching) plus [DEPLOYMENT.md](DEPLOYMENT.md) covering env vars,
+  Supabase Auth redirect URLs and the HTTPS camera requirement.
+  Nothing is auto-deployed.
+- Honest limits unchanged: fictitious demo catalog, 2D AR overlay
+  (3D is a gated extension point), reminders without notification
+  delivery, and real-camera / live-Supabase / Arabic-OCR behaviour
+  still to verify on device and a real project.

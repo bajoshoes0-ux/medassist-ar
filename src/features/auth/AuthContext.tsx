@@ -23,7 +23,7 @@ import {
 } from 'react';
 import type { Session, SupabaseClient, User } from '@supabase/supabase-js';
 
-import { getSupabaseClient } from '../../lib/supabaseClient';
+import { isSupabaseConfigured } from '../../lib/supabaseConfig';
 import { friendlyAuthError } from './authValidation';
 
 export interface AuthUser {
@@ -90,12 +90,31 @@ export interface AuthProviderProps {
 }
 
 export function AuthProvider({ children, clientOverride }: AuthProviderProps) {
-  const client = useMemo(
-    () => (clientOverride !== undefined ? clientOverride : getSupabaseClient()),
-    [clientOverride],
-  );
+  // PROMPT 13: the Supabase client chunk is loaded on demand, only when
+  // real credentials are configured — local/demo visitors never download
+  // supabase-js. `configured` is known synchronously from env, so the UI
+  // never flashes local-mode labels while the chunk loads.
+  const configured =
+    clientOverride !== undefined ? clientOverride !== null : isSupabaseConfigured();
+  const [loadedClient, setLoadedClient] = useState<SupabaseClient | null>(null);
+  const client = clientOverride !== undefined ? clientOverride : loadedClient;
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState<boolean>(client !== null);
+  const [loading, setLoading] = useState<boolean>(configured);
+
+  useEffect(() => {
+    if (clientOverride !== undefined || !configured) return;
+    let active = true;
+    import('../../lib/supabaseClient')
+      .then((module) => {
+        if (active) setLoadedClient(module.getSupabaseClient());
+      })
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [clientOverride, configured]);
 
   useEffect(() => {
     if (!client) return;
@@ -122,27 +141,37 @@ export function AuthProvider({ children, clientOverride }: AuthProviderProps) {
     };
   }, [client]);
 
-  const requireClient = useCallback((): SupabaseClient => {
-    if (!client) throw new Error(LOCAL_MODE_ERROR);
-    return client;
-  }, [client]);
+  const requireClient = useCallback(async (): Promise<SupabaseClient> => {
+    if (client) return client;
+    if (!configured) throw new Error(LOCAL_MODE_ERROR);
+    // Configured but the lazy chunk has not landed yet (first paint).
+    const module = await import('../../lib/supabaseClient');
+    const loaded = module.getSupabaseClient();
+    if (!loaded) throw new Error(LOCAL_MODE_ERROR);
+    setLoadedClient(loaded);
+    return loaded;
+  }, [client, configured]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
-      mode: client ? 'supabase' : 'local',
-      configured: client !== null,
-      user: client ? user : null,
-      loading: client ? loading : false,
+      mode: configured ? 'supabase' : 'local',
+      configured,
+      user: configured ? user : null,
+      loading: configured ? loading : false,
       client,
       signIn: async (email, password) => {
-        const { error } = await requireClient().auth.signInWithPassword({
+        const { error } = await (
+          await requireClient()
+        ).auth.signInWithPassword({
           email: email.trim(),
           password,
         });
         if (error) throw new Error(friendlyAuthError(error));
       },
       signUp: async (email, password, displayName) => {
-        const { data, error } = await requireClient().auth.signUp({
+        const { data, error } = await (
+          await requireClient()
+        ).auth.signUp({
           email: email.trim(),
           password,
           options: {
@@ -161,17 +190,19 @@ export function AuthProvider({ children, clientOverride }: AuthProviderProps) {
         setUser(null);
       },
       resetPassword: async (email) => {
-        const { error } = await requireClient().auth.resetPasswordForEmail(email.trim(), {
+        const { error } = await (
+          await requireClient()
+        ).auth.resetPasswordForEmail(email.trim(), {
           redirectTo: `${window.location.origin}/reset-password`,
         });
         if (error) throw new Error(friendlyAuthError(error));
       },
       updatePassword: async (password) => {
-        const { error } = await requireClient().auth.updateUser({ password });
+        const { error } = await (await requireClient()).auth.updateUser({ password });
         if (error) throw new Error(friendlyAuthError(error));
       },
     }),
-    [client, user, loading, requireClient],
+    [client, configured, user, loading, requireClient],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

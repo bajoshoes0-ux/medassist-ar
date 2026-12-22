@@ -110,11 +110,17 @@ create table public.medicines (
   warnings text[] not null default '{}',
   storage_instructions text[] not null default '{}',
   source_name text not null check (char_length(source_name) between 1 and 200),
-  source_url text check (source_url is null or char_length(source_url) <= 500),
+  source_url text check (
+    source_url is null
+    or (char_length(source_url) <= 500 and source_url ~ '^https?://')
+  ),
   last_verified_at date,
   verification_status text not null default 'unverified'
     check (verification_status in ('verified', 'demo', 'unverified')),
-  model_url text check (model_url is null or char_length(model_url) <= 500),
+  model_url text check (
+    model_url is null
+    or (char_length(model_url) <= 500 and model_url ~ '^https://')
+  ),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

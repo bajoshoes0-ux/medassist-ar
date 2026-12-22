@@ -251,10 +251,15 @@ describe('SupabaseUserDataService (mocked client, query shapes)', () => {
     expect(calls).toContainEqual(['eq', 'user_id', userId]);
   });
 
-  it('surfaces Supabase errors instead of swallowing them', async () => {
-    const { client } = mockSupabase({ error: { message: 'RLS denied' } });
+  it('surfaces a generic error, never raw PostgREST/RLS detail (PROMPT 13)', async () => {
+    const { client } = mockSupabase({
+      error: { message: 'new row violates row-level security policy for table "reminders"' },
+    });
     const service = new SupabaseUserDataService(client, userId);
-    await expect(service.listFavorites()).rejects.toThrow('RLS denied');
+    await expect(service.listFavorites()).rejects.toThrow(
+      'Your saved data could not be updated. Please try again.',
+    );
+    await expect(service.listFavorites()).rejects.not.toThrow(/row-level security/i);
   });
 });
 
@@ -306,5 +311,10 @@ describe('SQL migration static assertions (RLS review)', () => {
     expect(sql).not.toContain('ocr_text');
     expect(sql).not.toContain('prescription_document');
     expect(sql).not.toContain('service_role');
+  });
+
+  it('constrains source_url to http(s) and model_url to https (PROMPT 13)', () => {
+    expect(sql).toContain("source_url ~ '^https?://'");
+    expect(sql).toContain("model_url ~ '^https://'");
   });
 });

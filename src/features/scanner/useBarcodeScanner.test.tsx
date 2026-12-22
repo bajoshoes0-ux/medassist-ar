@@ -7,6 +7,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest';
 import { BarcodeFormat } from '@zxing/library';
 
+import { barcodeFormatLabel } from './scannerFormats';
+
 vi.mock('@zxing/browser', () => ({
   BrowserMultiFormatReader: class {
     static listVideoInputDevices = vi.fn(async () => []);
@@ -63,6 +65,7 @@ function createMockReader({
     reader: {
       decodeFromConstraints,
       listVideoInputDevices: vi.fn(async () => devices),
+      formatLabel: (format: number) => barcodeFormatLabel(format),
     },
     controlsStop,
     trackStop,

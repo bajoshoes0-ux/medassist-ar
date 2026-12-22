@@ -11,7 +11,16 @@ medication information through an augmented visual interface.
 
 ## Status
 
-PROMPT 12 — Supabase integration & user features (auth, favorites,
+**Final prototype (PROMPT 13 — testing, optimization & deployment
+preparation).** The 13-prompt roadmap is complete: the app is fully
+tested (242 automated tests), responsive-checked, security-audited and
+packaged for deployment — see [docs/QA_REPORT.md](docs/QA_REPORT.md)
+for exactly what was verified and what remains untested (real phone
+camera, live Supabase/RLS, Arabic OCR quality, 3D AR), and
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) to deploy it. It is an
+educational prototype with fictitious demo data, not a medical product.
+
+Built in stages: PROMPT 12 — Supabase integration & user features (auth, favorites,
 scan history, reminders; local/demo mode without credentials), on the
 PROMPT 11 voice guidance & accessibility (EN/FR/AR + RTL), the
 PROMPT 10 interactive medicine AR experience, the
@@ -44,6 +53,34 @@ Settings (`/settings`) now offers language (English / Français /
 information. Reminders, Favorites and Scan history are real personal
 features (private account data with Supabase configured, clearly
 labelled local data otherwise — see below).
+
+## Features
+
+- **Dashboard** (`/`): welcome, scanner hero, quick actions, labelled
+  demonstration recent scans/statistics, safety information.
+- **Medicine catalog** (`/medicines`, `/medicines/:id`): search by
+  brand/generic/ingredient, filter by form, structured detail with
+  source attribution and verification status (warnings/storage only
+  when verified — never invented).
+- **Barcode scanner** (`/scanner`): camera scanning (EAN-13/8, UPC-A/E,
+  Code 128, QR) with manual entry always available; every result goes
+  through a safety confirmation against the physical packaging.
+- **OCR** (`/scanner?mode=ocr`): photograph or upload packaging text
+  (English/French, Arabic opt-in), raw text preserved and editable,
+  extracted fields unverified.
+- **Identification engine**: combines barcode/OCR/corrected fields into
+  matched / uncertain / multiple / not-found with plain-language
+  reasons — no fake confidence scores.
+- **AR experience** (`/ar`): interactive 2D information markers over
+  the camera view or a non-AR preview; honestly labelled (the camera
+  does not identify packaging here; no 3D tracking yet).
+- **Voice & languages**: speech guidance, English / Français /
+  العربية with RTL layout, text-size setting.
+- **Accounts & personal data**: Supabase auth + private favorites,
+  scan history and reminders when configured; clearly labelled
+  local/demo mode on-device otherwise.
+- **Safety by design**: no diagnosis, no prescribing, no dosage
+  anywhere; demo data always labelled fictitious.
 
 ## Barcode scanner (`/scanner`)
 
@@ -328,12 +365,12 @@ no browser notifications are scheduled):
 - React, Vite, TypeScript (strict)
 - Tailwind CSS
 - React Router
-- ZXing (`@zxing/browser` + `@zxing/library`, lazy-loaded with the
-  scanner route only)
+- ZXing (`@zxing/browser` + `@zxing/library`, lazy-loaded on the first
+  "Start scanning" press only)
 - Tesseract.js (lazy-loaded only when OCR mode runs; worker/core/
   language data from the jsDelivr CDN on first use, image processed
   locally)
-- Supabase JS (`@supabase/supabase-js`, only used when configured)
+- Supabase JS (`@supabase/supabase-js`, lazy-loaded only when configured)
 - Lucide React
 - ESLint, Prettier
 - Vitest, React Testing Library
@@ -379,6 +416,49 @@ anon key (`VITE_SUPABASE_ANON_KEY`) belongs there, with Row Level
 Security as the enforcement layer. `.env*` is git-ignored except
 `.env.example` (placeholders only).
 
+## Testing
+
+```bash
+npm test            # 242 tests, 26 files (Vitest + Testing Library)
+npm run lint        # ESLint
+npm run build       # tsc -b + Vite production build
+npm run format:check
+```
+
+Camera, ZXing, Tesseract and Supabase are mocked in tests — no physical
+camera or live backend is needed. [docs/QA_REPORT.md](docs/QA_REPORT.md)
+records the final QA pass: functional audit, responsive matrix
+(360/390/768/1280), bundle numbers, security/accessibility audits, and
+the honest list of what is still untested.
+
+## Supabase setup (optional)
+
+Without credentials the app runs in local/demo mode. For real accounts
+and synced favorites/history/reminders: create a Supabase project, run
+`supabase/migrations/0001_initial_schema.sql` in its SQL editor, then
+set `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (anon key only —
+never the service-role key). Step-by-step: [supabase/README.md](supabase/README.md).
+
+## Deployment
+
+Prepared for Vercel (`vercel.json`: build `npm run build`, output
+`dist`, SPA rewrites, security headers) but not deployed automatically.
+Full guide, env vars, Supabase redirect URLs and the HTTPS camera
+requirement: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Limitations
+
+- All medicine records are fictitious demonstration data; there is no
+  verified medicine database yet, so warnings/storage are honestly
+  absent rather than invented.
+- Real phone camera behaviour, live Supabase/RLS, Arabic OCR accuracy
+  and 3D AR are untested (see QA report); AR is a 2D overlay.
+- Reminders are stored and listed in-app only — no push notifications.
+- OCR engine assets load from the jsDelivr CDN on first use (the image
+  itself is processed locally).
+- This app must never diagnose, prescribe or recommend dosage. Always
+  follow your doctor or pharmacist and the official medicine leaflet.
+
 ## Project structure
 
 ```text
@@ -415,12 +495,17 @@ medassist-ar/
 ├── supabase/           # SQL migration (schema + RLS) + setup README
 ├── docs/
 │   ├── ARCHITECTURE.md
-│   └── DESIGN_SYSTEM.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── DEPLOYMENT.md   # Vercel/hosting, env, Supabase redirects
+│   └── QA_REPORT.md    # Final QA: tested vs honestly untested
+├── vercel.json         # SPA rewrites + security/cache headers
 ├── .env.example
 ├── index.html
 └── package.json
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture notes and
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for architecture notes,
 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for design tokens, measured
-contrast ratios and component usage.
+contrast ratios and component usage, [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
+to deploy, and [docs/QA_REPORT.md](docs/QA_REPORT.md) for the final QA
+report.

@@ -36,7 +36,7 @@ export type ScannerMode = 'barcode' | 'ocr';
 export interface ScannerPageProps {
   service?: MedicineService;
   /** Injectable decoder factory (tests mock ZXing; no physical camera). */
-  createReader?: () => BarcodeReaderLike;
+  createReader?: () => BarcodeReaderLike | Promise<BarcodeReaderLike>;
   /** Injectable camera-support check (secure context + mediaDevices). */
   checkCameraSupport?: () => boolean;
   /** Injectable OCR recognizer/preparation (tests mock Tesseract). */

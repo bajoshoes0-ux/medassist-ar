@@ -122,7 +122,10 @@ function toReminder(row: ReminderRow): Reminder {
 }
 
 function throwIfError(error: { message: string } | null): void {
-  if (error) throw new Error(error.message);
+  // PROMPT 13: never surface raw PostgREST/RLS messages in the UI — they
+  // can leak schema/policy details. Validation errors (thrown before
+  // this point) keep their specific, user-safe wording.
+  if (error) throw new Error('Your saved data could not be updated. Please try again.');
 }
 
 export class SupabaseUserDataService implements UserDataService {

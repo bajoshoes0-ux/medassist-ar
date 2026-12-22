@@ -1,67 +1,23 @@
 /**
- * Supabase client configuration (PROMPT 12).
+ * Supabase client creation (PROMPT 12; lazy-loaded since PROMPT 13).
  *
- * The app runs in two clearly labelled modes:
- * - Supabase mode: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are
- *   both set to real values from the user's own Supabase project.
- * - Local/demo mode: either variable is absent or still a placeholder.
- *   Nothing crashes; auth pages explain the setup and personal features
- *   (favorites, scan history, reminders) work against localStorage on
- *   this device only, labelled as such.
+ * Configuration detection lives in `./supabaseConfig` (no supabase-js
+ * import) so the initial bundle stays free of the Supabase client in
+ * local/demo mode. This module is reached through a dynamic import from
+ * AuthContext only when real credentials are configured.
  *
  * SECURITY: only the public anon/publishable key may ever be used here.
- * Every `VITE_*` value is bundled into the browser build and is publicly
- * visible. The service-role key bypasses Row Level Security and must
- * NEVER appear in frontend code, in `.env` files for this app, or in the
- * repository — it belongs only on a trusted server. Row Level Security
- * (see supabase/migrations/0001_initial_schema.sql) is what protects
- * per-user rows when the anon key is used from the browser.
+ * The service-role key bypasses Row Level Security and must NEVER appear
+ * in frontend code or the repository — see supabaseConfig.ts.
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-export interface SupabaseConfig {
-  url: string;
-  anonKey: string;
-}
+import { getSupabaseConfig, type SupabaseConfig } from './supabaseConfig';
+
+export { getSupabaseConfig, isSupabaseConfigured } from './supabaseConfig';
+export type { SupabaseConfig } from './supabaseConfig';
 
 type EnvLike = Record<string, string | undefined>;
-
-const PLACEHOLDER_PATTERN = /your[-_]|placeholder|example|xxxx/i;
-
-function isUsableValue(value: string | undefined): value is string {
-  return typeof value === 'string' && value.trim().length > 0 && !PLACEHOLDER_PATTERN.test(value);
-}
-
-function isValidSupabaseUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'https:') return true;
-    // Local Supabase stack during development.
-    return (
-      url.protocol === 'http:' && (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Read and validate Supabase configuration from environment variables.
- * Returns null (local/demo mode) when anything is missing, placeholder,
- * or malformed — never throws.
- */
-export function getSupabaseConfig(env: EnvLike = import.meta.env): SupabaseConfig | null {
-  const url = env.VITE_SUPABASE_URL?.trim();
-  const anonKey = env.VITE_SUPABASE_ANON_KEY?.trim();
-  if (!isUsableValue(url) || !isUsableValue(anonKey)) return null;
-  if (!isValidSupabaseUrl(url)) return null;
-  return { url, anonKey };
-}
-
-/** True when real Supabase credentials are configured via env. */
-export function isSupabaseConfigured(env: EnvLike = import.meta.env): boolean {
-  return getSupabaseConfig(env) !== null;
-}
 
 /** Create a client for an explicit config (used by tests and the singleton). */
 export function createSupabaseClient(config: SupabaseConfig): SupabaseClient {

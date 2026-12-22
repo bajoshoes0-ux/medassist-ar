@@ -224,10 +224,9 @@ describe('MedicineDetailPage', () => {
     expect(screen.getAllByText(/from source: example official source/i)).toHaveLength(2);
     expect(screen.getAllByText(/last verified 1 Dec 2026/i).length).toBeGreaterThan(0);
     expect(screen.getByText('1 Dec 2026')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /view source/i })).toHaveAttribute(
-      'href',
-      'https://example.com/source',
-    );
+    const sourceLink = screen.getByRole('link', { name: /view source/i });
+    expect(sourceLink).toHaveAttribute('href', 'https://example.com/source');
+    expect(sourceLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByText(/no verified warnings in this record/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/fictitious record for demonstration/i)).not.toBeInTheDocument();
   });
@@ -253,6 +252,16 @@ describe('MedicineDetailPage', () => {
         /no storage instructions are listed in the verified source for this record\. this does not mean the medicine has no storage requirements/i,
       ),
     ).toBeInTheDocument();
+  });
+
+  it('never renders a non-http(s) sourceUrl as a link (PROMPT 13 security)', async () => {
+    const medicine = fixture({ sourceUrl: 'javascript:alert(1)' });
+    renderDetail(medicine.id, serviceWith(medicine));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'FixtureBrand' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /view source/i })).not.toBeInTheDocument();
   });
 
   it('expandable sections toggle with aria-expanded and keep safety visible', async () => {

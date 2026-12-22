@@ -8,6 +8,8 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { BarcodeFormat } from '@zxing/library';
 
+import { barcodeFormatLabel } from './scannerFormats';
+
 vi.mock('@zxing/browser', () => ({
   BrowserMultiFormatReader: class {
     static listVideoInputDevices = vi.fn(async () => []);
@@ -29,6 +31,7 @@ function mockReader({ failWith }: { failWith?: Error } = {}) {
       return { stop: controlsStop };
     }),
     listVideoInputDevices: vi.fn(async () => []),
+    formatLabel: (format: number) => barcodeFormatLabel(format),
   };
   return {
     createReader: () => reader,

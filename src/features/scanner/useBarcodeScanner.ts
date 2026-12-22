@@ -25,9 +25,7 @@
  * needing a physical camera.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BrowserMultiFormatReader, type IScannerControls } from '@zxing/browser';
-
-import { barcodeFormatLabel, createScannerHints } from './scannerFormats';
+import type { IScannerControls } from '@zxing/browser';
 
 export type ScannerStatus =
   | 'idle'
@@ -68,11 +66,13 @@ export interface BarcodeReaderLike {
     callback: DecodeCallback,
   ): Promise<IScannerControls>;
   listVideoInputDevices?: () => Promise<MediaDeviceInfo[]>;
+  /** Display label for a decoded format code (provided by the ZXing reader). */
+  formatLabel?: (format: number) => string | undefined;
 }
 
 export interface UseBarcodeScannerOptions {
   /** Factory for the decoder; defaults to ZXing BrowserMultiFormatReader. */
-  createReader?: () => BarcodeReaderLike;
+  createReader?: () => BarcodeReaderLike | Promise<BarcodeReaderLike>;
   /**
    * Whether camera access can work here (secure context + mediaDevices).
    * Injectable for tests; defaults to the real browser check.
@@ -131,16 +131,13 @@ export function isCameraSupported(): boolean {
   return Boolean(navigator.mediaDevices?.getUserMedia);
 }
 
-function createDefaultReader(): BarcodeReaderLike {
-  const reader = new BrowserMultiFormatReader(createScannerHints(), {
-    delayBetweenScanAttempts: 150,
-    delayBetweenScanSuccess: 500,
-  });
-  return {
-    decodeFromConstraints: (constraints, video, callback) =>
-      reader.decodeFromConstraints(constraints, video, callback),
-    listVideoInputDevices: () => BrowserMultiFormatReader.listVideoInputDevices(),
-  };
+/**
+ * Default decoder factory: dynamically imports the ZXing chunk
+ * (./zxingReader) so the decoder is downloaded only on first scan.
+ */
+async function createDefaultReader(): Promise<BarcodeReaderLike> {
+  const module = await import('./zxingReader');
+  return module.createZxingReader();
 }
 
 /** Constraints preferring the rear (environment) camera by default. */
@@ -242,7 +239,8 @@ export function useBarcodeScanner(options: UseBarcodeScannerOptions = {}) {
       stopStream();
 
       try {
-        readerRef.current ??= createReader();
+        readerRef.current ??= await createReader();
+        if (generation !== generationRef.current) return;
         const reader = readerRef.current;
         const controls = await reader.decodeFromConstraints(
           cameraConstraints(deviceId),
@@ -255,7 +253,7 @@ export function useBarcodeScanner(options: UseBarcodeScannerOptions = {}) {
             if (!value) return;
             acceptCode({
               value,
-              format: barcodeFormatLabel(decoded.getBarcodeFormat()),
+              format: reader.formatLabel?.(decoded.getBarcodeFormat()),
               source: 'camera',
             });
           },

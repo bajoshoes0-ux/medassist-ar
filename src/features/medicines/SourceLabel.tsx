@@ -66,7 +66,7 @@ export function SourceLabel({ medicine }: { medicine: Medicine }) {
               <a
                 href={sourceUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary-dark underline"
               >
                 View source
