@@ -48,11 +48,11 @@ async function search(query = 'ibuprofen') {
 }
 
 describe('ExternalSearchPanel', () => {
-  it('shows US/unverified safety copy, Morocco disabled with AMMPS link, attribution', () => {
+  it('shows France/US unverified safety copy, Morocco disabled with AMMPS link, attribution', () => {
     render(<ExternalSearchPanel providers={[fakeProvider(), new MoroccanProvider()]} />);
-    expect(screen.getByText(/not your Moroccan product/i)).toBeInTheDocument();
-    expect(screen.getByText(/acetaminophen/i)).toBeInTheDocument();
-    expect(screen.getByText(/only the search text/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/not Moroccan registration/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/BDPM \(ANSM\) first/i)).toBeInTheDocument();
+    expect(screen.getByText(/French BDPM search runs locally/i)).toBeInTheDocument();
     const morocco = screen.getByRole('checkbox', { name: /Morocco — AMMPS/ });
     expect(morocco).toBeDisabled();
     expect(screen.getByRole('link', { name: /Check AMMPS manually/ })).toHaveAttribute(
@@ -76,9 +76,9 @@ describe('ExternalSearchPanel', () => {
     const source = screen.getByRole('link', { name: /Source/ });
     expect(source).toHaveAttribute('rel', 'noopener noreferrer');
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
-    expect(await screen.findByText(/Provider label text/)).toBeInTheDocument();
+    expect(await screen.findByText(/Provider reference text/)).toBeInTheDocument();
     expect(screen.getByText('Warnings')).toBeInTheDocument();
-    expect(screen.getByText(/US-context reference — unverified/)).toBeInTheDocument();
+    expect(screen.getByText(/United States reference — unverified/)).toBeInTheDocument();
   });
 
   it('ingredient toggle calls searchByIngredient', async () => {

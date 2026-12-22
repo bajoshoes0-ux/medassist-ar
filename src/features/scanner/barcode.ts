@@ -52,3 +52,9 @@ export function validateManualBarcode(input: string): ManualBarcodeValidation {
   }
   return { ok: true, normalized };
 }
+
+/** French CIP13 codes start with 3400; CIP7 is 7 digits. */
+export function isFrenchCipCode(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  return /^3400\d{9}$/.test(digits) || /^\d{7}$/.test(digits);
+}

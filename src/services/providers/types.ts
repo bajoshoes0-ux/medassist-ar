@@ -5,15 +5,15 @@
  * - Every external record is `verificationStatus: "unverified"` — an API
  *   returning a record is NOT verification for the user's product.
  * - `warnings` / `storageInstructions` stay EMPTY on normalized records.
- *   Provider label text, when shown at all, lives separately in
- *   `providerLabelSections`, labelled as unverified US label text.
+ *   Provider text, when shown at all, lives separately in
+ *   `providerLabelSections`, labelled as unverified provider text.
  * - Dosage/administration/directions sections are never surfaced.
  * - Missing fields stay missing (empty string / absent), never inferred.
  * - Results are never merged across providers.
  */
 import type { Medicine } from '../../types/medicine';
 
-export type ProviderId = 'rxnorm' | 'openfda' | 'dailymed' | 'morocco-ammps';
+export type ProviderId = 'france-bdpm' | 'rxnorm' | 'openfda' | 'dailymed' | 'morocco-ammps';
 
 export interface ProviderLabelSection {
   title: string;
@@ -49,11 +49,17 @@ export interface MedicineDataProvider {
   manualSearchUrl?: string;
   searchByName(query: string): Promise<MedicineSearchResult[]>;
   searchByIngredient(query: string): Promise<MedicineSearchResult[]>;
+  /**
+   * Exact packaging-barcode lookup, when the provider's data carries
+   * barcodes (France BDPM: CIP13, also CIP7). Optional: US providers and
+   * the Morocco stub do not implement it. Unknown barcode => empty array.
+   */
+  searchByBarcode?(barcode: string): Promise<MedicineSearchResult[]>;
   getDetails(providerId: string): Promise<MedicineDetails>;
 }
 
 export type ProviderErrorKind =
-  'network' | 'timeout' | 'http' | 'rate_limit' | 'parse' | 'unavailable';
+  'network' | 'timeout' | 'http' | 'rate_limit' | 'parse' | 'unavailable' | 'not_found';
 
 export class ProviderError extends Error {
   readonly kind: ProviderErrorKind;

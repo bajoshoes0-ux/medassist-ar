@@ -12,13 +12,14 @@
  */
 import { useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { ArrowRight, Pill, SearchX, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Layers, Pill, SearchX, TriangleAlert } from 'lucide-react';
 
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import type { MedicineMatchResult, MedicineMatchStatus } from '../../services/matching';
 import { VerificationBadge } from '../medicines/VerificationBadge';
+import { ImmersiveMedicineCards } from '../immersive';
 import { useUserData } from '../user/UserDataContext';
 
 export interface MatchingResultsProps {
@@ -69,6 +70,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
   );
   const [confirmed, setConfirmed] = useState(false);
   const [rejected, setRejected] = useState(false);
+  const [immersiveOpen, setImmersiveOpen] = useState(false);
   const { service: userDataService } = useUserData();
   const recordedRef = useRef<string | null>(null);
 
@@ -172,7 +174,7 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
               className={`${linkButtonClasses} border border-border bg-surface text-text-primary shadow-card hover:border-accent hover:bg-surface-secondary`}
             >
               <SearchX aria-hidden="true" className="h-4 w-4" />
-              Search external US references (unverified)
+              Search France (BDPM) / external references (unverified)
             </Link>
           </div>
         </div>
@@ -355,12 +357,38 @@ export function MatchingResults({ result, noneLabel = 'None of these' }: Matchin
                 )}
                 <Button
                   variant="secondary"
+                  icon={<Layers aria-hidden="true" className="h-4 w-4" />}
+                  disabled={!confirmed}
+                  onClick={() => setImmersiveOpen(true)}
+                >
+                  Cartes immersives / Immersive cards
+                </Button>
+                <Button
+                  variant="secondary"
                   icon={<TriangleAlert aria-hidden="true" className="h-4 w-4" />}
                   onClick={() => setRejected(true)}
                 >
                   {noneLabel}
                 </Button>
               </div>
+              {immersiveOpen && selected ? (
+                <ImmersiveMedicineCards
+                  medicine={{
+                    brandName: selected.brandName,
+                    genericName: selected.genericName || undefined,
+                    manufacturer: selected.manufacturer || undefined,
+                    form: selected.form || undefined,
+                    strength: selected.strength,
+                    activeIngredients: selected.activeIngredients,
+                    barcode: selected.barcode,
+                    sourceName: selected.sourceName,
+                    sourceUrl: selected.sourceUrl,
+                    verificationStatus: selected.verificationStatus,
+                    description: selected.description,
+                  }}
+                  onClose={() => setImmersiveOpen(false)}
+                />
+              ) : null}
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">

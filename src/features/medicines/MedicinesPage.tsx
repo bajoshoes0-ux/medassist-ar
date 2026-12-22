@@ -123,8 +123,8 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
         <p>
           This catalog currently contains fictitious demonstration records only — invented brand
           names and manufacturers, clearly marked “Demo”. They are not real products and not
-          clinical information. External US reference search is available below, kept separate and
-          labelled unverified — it is not verified Moroccan product data.
+          clinical information. External France (BDPM) and US reference search is available below,
+          kept separate and labelled unverified — it is not verified Moroccan product data.
         </p>
       </Alert>
 
@@ -198,7 +198,7 @@ export function MedicinesPage({ service = medicineService }: { service?: Medicin
       <p className="type-body-sm flex items-center gap-2 text-text-secondary-strong">
         <Pill aria-hidden="true" className="h-4 w-4 shrink-0" />
         Missing a medicine? Try the external reference search below — nothing is invented for
-        products that are not in the catalog, and external US results are not your Moroccan product.
+        products that are not in the catalog. French results are not Moroccan registration.
       </p>
 
       <Suspense

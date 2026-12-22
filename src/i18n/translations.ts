@@ -303,11 +303,11 @@ const en = {
   'dashboard.viewFavorites': 'View favorites',
   'external.title': 'External reference search',
   'external.intro':
-    'Search public United States medicine references (RxNorm, openFDA, DailyMed). Results are US-market references only — not Moroccan product information, not verified for your product, and never dosage advice.',
+    'Search the French public medicines database BDPM (ANSM) first, plus US references (RxNorm, openFDA, DailyMed). French results describe products authorised in France — not Moroccan registration — and are not verified for your product. Never dosage advice.',
   'external.byName': 'By name',
   'external.byIngredient': 'By active ingredient',
   'external.searchLabel': 'External search',
-  'external.searchPlaceholder': 'e.g. ibuprofen (US name: acetaminophen, not paracetamol)',
+  'external.searchPlaceholder': 'e.g. Doliprane, paracétamol, ibuprofen…',
   'external.searchButton': 'Search external references',
   'external.searching': 'Searching external references…',
   'external.providers': 'Providers',
@@ -319,11 +319,14 @@ const en = {
   'external.hideDetails': 'Hide details',
   'external.emptyTitle': 'Not found in external references',
   'external.emptyBody':
-    'This product could not be identified in external references. That does not mean the product does not exist or is unsafe — Moroccan products may not appear in US databases. Check the packaging or ask a pharmacist.',
-  'external.privacy': 'Privacy: only the search text you type is sent to the selected providers.',
+    'This product could not be identified in external references. That does not mean the product does not exist or is unsafe — Moroccan products may not appear in French or US databases. Check the packaging, AMMPS, or ask a pharmacist.',
+  'external.privacy':
+    'Privacy: French BDPM search runs locally from a downloaded index; only US-provider searches send your search text to those providers.',
   'external.attribution': 'Attribution & disclaimers',
   'external.moroccoManual': 'Check AMMPS manually',
-  'external.labelSections': 'Provider label text (United States — unverified for your product)',
+  'external.labelSections': 'Provider reference text (unverified for your product)',
+  'external.franceContext': 'France reference (BDPM)',
+  'external.immersive': 'Immersive cards',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -596,11 +599,11 @@ const fr: Record<TranslationKey, string> = {
   'dashboard.viewFavorites': 'Voir les favoris',
   'external.title': 'Recherche dans les références externes',
   'external.intro':
-    'Recherchez dans des références publiques américaines (RxNorm, openFDA, DailyMed). Résultats du marché américain uniquement — pas des informations sur un produit marocain, non vérifiés pour votre produit, jamais de conseils de dosage.',
+    'Recherchez d’abord dans la base publique française des médicaments BDPM (ANSM), puis dans les références américaines. Les résultats français décrivent des produits autorisés en France — pas un enregistrement au Maroc — et ne sont pas vérifiés pour votre produit. Jamais de conseils de posologie.',
   'external.byName': 'Par nom',
   'external.byIngredient': 'Par principe actif',
   'external.searchLabel': 'Recherche externe',
-  'external.searchPlaceholder': 'ex. ibuprofen (nom US : acetaminophen, pas paracetamol)',
+  'external.searchPlaceholder': 'ex. Doliprane, paracétamol, ibuprofène…',
   'external.searchButton': 'Rechercher',
   'external.searching': 'Recherche en cours…',
   'external.providers': 'Fournisseurs',
@@ -612,13 +615,14 @@ const fr: Record<TranslationKey, string> = {
   'external.hideDetails': 'Masquer les détails',
   'external.emptyTitle': 'Introuvable dans les références externes',
   'external.emptyBody':
-    'Ce produit n’a pas pu être identifié dans les références externes. Cela ne signifie pas qu’il n’existe pas ou qu’il est dangereux — les produits marocains peuvent être absents des bases américaines. Vérifiez l’emballage ou demandez à un pharmacien.',
+    'Ce produit n’a pas pu être identifié dans les références externes. Cela ne signifie pas qu’il n’existe pas ou qu’il est dangereux — les produits marocains peuvent être absents des bases françaises et américaines. Vérifiez l’emballage, l’AMMPS, ou demandez à un pharmacien.',
   'external.privacy':
-    'Confidentialité : seul le texte recherché est envoyé aux fournisseurs sélectionnés.',
+    'Confidentialité : la recherche BDPM française fonctionne localement depuis un index téléchargé ; seuls les fournisseurs américains reçoivent votre texte de recherche.',
   'external.attribution': 'Attributions et avertissements',
   'external.moroccoManual': 'Vérifier manuellement sur l’AMMPS',
-  'external.labelSections':
-    'Texte de notice du fournisseur (États-Unis — non vérifié pour votre produit)',
+  'external.labelSections': 'Texte de référence du fournisseur (non vérifié pour votre produit)',
+  'external.franceContext': 'Référence France (BDPM)',
+  'external.immersive': 'Cartes immersives',
 };
 
 const ar: Record<TranslationKey, string> = {
@@ -877,11 +881,11 @@ const ar: Record<TranslationKey, string> = {
   'dashboard.viewFavorites': 'عرض المفضلة',
   'external.title': 'البحث في المراجع الخارجية',
   'external.intro':
-    'ابحث في مراجع عامة أمريكية (RxNorm وopenFDA وDailyMed). النتائج خاصة بالسوق الأمريكية فقط — ليست معلومات عن منتج مغربي، وغير مُتحقق منها لمنتجك، وليست نصيحة حول الجرعة أبداً.',
+    'ابحث أولاً في قاعدة الأدوية العامة الفرنسية BDPM (ANSM)، ثم في المراجع الأمريكية. النتائج الفرنسية تصف منتجات مرخصة في فرنسا — وليست تسجيلاً في المغرب — وغير مُتحقق منها لمنتجك. ليست نصيحة حول الجرعة أبداً.',
   'external.byName': 'بالاسم',
   'external.byIngredient': 'بالمادة الفعالة',
   'external.searchLabel': 'بحث خارجي',
-  'external.searchPlaceholder': 'مثال: ibuprofen (الاسم الأمريكي: acetaminophen وليس paracetamol)',
+  'external.searchPlaceholder': 'مثال: Doliprane، paracétamol…',
   'external.searchButton': 'بحث',
   'external.searching': 'جارٍ البحث…',
   'external.providers': 'المصادر',
@@ -893,11 +897,14 @@ const ar: Record<TranslationKey, string> = {
   'external.hideDetails': 'إخفاء التفاصيل',
   'external.emptyTitle': 'غير موجود في المراجع الخارجية',
   'external.emptyBody':
-    'تعذّر التعرف على هذا المنتج في المراجع الخارجية. هذا لا يعني أنه غير موجود أو غير آمن — قد لا تظهر المنتجات المغربية في قواعد البيانات الأمريكية. تحقق من العلبة أو اسأل صيدلياً.',
-  'external.privacy': 'الخصوصية: يُرسل فقط نص البحث الذي تكتبه إلى المصادر المختارة.',
+    'تعذّر التعرف على هذا المنتج في المراجع الخارجية. هذا لا يعني أنه غير موجود أو غير آمن — قد لا تظهر المنتجات المغربية في قواعد البيانات الفرنسية والأمريكية. تحقق من العلبة أو AMMPS أو اسأل صيدلياً.',
+  'external.privacy':
+    'الخصوصية: بحث BDPM الفرنسي يعمل محلياً من فهرس مُنزّل؛ المصادر الأمريكية فقط تستقبل نص بحثك.',
   'external.attribution': 'الإسناد والتنبيهات',
   'external.moroccoManual': 'التحقق يدوياً لدى AMMPS',
-  'external.labelSections': 'نص نشرة المصدر (الولايات المتحدة — غير مُتحقق منه لمنتجك)',
+  'external.labelSections': 'نص مرجع المصدر (غير مُتحقق منه لمنتجك)',
+  'external.franceContext': 'مرجع فرنسا (BDPM)',
+  'external.immersive': 'بطاقات غامرة',
 };
 
 export const translations: Record<Language, Record<TranslationKey, string>> = { en, fr, ar };

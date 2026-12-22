@@ -11,7 +11,15 @@ medication information through an augmented visual interface.
 
 ## Status
 
-**PROMPT 14 — external medicine data providers** (RxNorm, openFDA,
+**French BDPM + immersive cards** — the French public medicines database
+(BDPM/ANSM, Licence Ouverte) is indexed locally
+(`public/data/bdpm-fr.json`, regenerate monthly with
+`node scripts/build-bdpm-index.mjs`): scan a French CIP13 barcode
+(3400…, e.g. Doliprane `3400935955838`) or search by name/substance in
+French, confirm against your packaging, then grab and tilt immersive
+information cards. French records describe products authorised in
+France, not Moroccan registration; Morocco/AMMPS remains manual-check
+only (no public API). **PROMPT 14 — external medicine data providers** (RxNorm, openFDA,
 DailyMed US references, always unverified; Morocco/AMMPS manual-only stub
 — no public API), on the final PROMPT 13 prototype. The app is fully
 tested (263 automated tests), responsive-checked, security-audited and

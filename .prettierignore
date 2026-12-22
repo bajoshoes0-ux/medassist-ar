@@ -2,3 +2,5 @@ dist
 coverage
 node_modules
 package-lock.json
+# Generated compact BDPM index (scripts/build-bdpm-index.mjs) — do not reformat
+public/data/bdpm-fr.json

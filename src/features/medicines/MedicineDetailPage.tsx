@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Box,
   CircleCheck,
+  Layers,
   Pill,
   ScanLine,
   ShieldCheck,
@@ -19,6 +20,7 @@ import { Disclaimer } from '../../components/shared/Disclaimer';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { FavoriteButton } from '../user/FavoriteButton';
 import { VoiceControls } from '../voice/VoiceControls';
+import { ImmersiveMedicineCards } from '../immersive';
 import { buildMedicineSpeech, buildWarningsSpeech } from '../voice/spokenText';
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -80,6 +82,7 @@ function SafetyGuidance() {
 
 function MedicineDetails({ medicine }: { medicine: Medicine }) {
   const { language, t } = useLanguage();
+  const [immersiveOpen, setImmersiveOpen] = useState(false);
   const demoScan = getDemoScanByMedicineId(medicine.id);
   const isDemo = medicine.verificationStatus === 'demo';
 
@@ -138,8 +141,33 @@ function MedicineDetails({ medicine }: { medicine: Medicine }) {
             <Box aria-hidden="true" className="h-4 w-4" />
             {t('detail.viewInAr')}
           </Link>
+          <Button
+            variant="secondary"
+            icon={<Layers aria-hidden="true" className="h-4 w-4" />}
+            onClick={() => setImmersiveOpen(true)}
+          >
+            {t('external.immersive')}
+          </Button>
           <FavoriteButton medicine={medicine} />
         </nav>
+        {immersiveOpen ? (
+          <ImmersiveMedicineCards
+            medicine={{
+              brandName: medicine.brandName,
+              genericName: medicine.genericName || undefined,
+              manufacturer: medicine.manufacturer || undefined,
+              form: medicine.form || undefined,
+              strength: medicine.strength,
+              activeIngredients: medicine.activeIngredients,
+              barcode: medicine.barcode,
+              sourceName: medicine.sourceName,
+              sourceUrl: medicine.sourceUrl,
+              verificationStatus: medicine.verificationStatus,
+              description: medicine.description,
+            }}
+            onClose={() => setImmersiveOpen(false)}
+          />
+        ) : null}
         <p className="type-body-sm text-text-secondary-strong">
           “View in AR” opens the AR experience with this record selected. The overlays show this
           record only — the camera there does not identify packaging.

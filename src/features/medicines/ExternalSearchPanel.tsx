@@ -2,12 +2,13 @@
  * External reference search (PROMPT 14) — lazy-loaded from MedicinesPage
  * so provider code stays out of the initial catalog chunk.
  *
- * US-market references only (RxNorm / openFDA / DailyMed), always
- * unverified, never merged across providers, no dosage advice.
+ * French BDPM (ANSM) first, then US references (RxNorm / openFDA /
+ * DailyMed), always unverified, never merged, no dosage advice.
+ * French results are France-authorised products, not Moroccan registration.
  * Morocco/AMMPS is shown disabled: no public API exists (manual link).
  */
 import { useMemo, useState } from 'react';
-import { ExternalLink, Globe, SearchX } from 'lucide-react';
+import { ExternalLink, Globe, Layers, SearchX } from 'lucide-react';
 
 import { Alert } from '../../components/ui/Alert';
 import { Badge } from '../../components/ui/Badge';
@@ -17,6 +18,7 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { SearchInput } from '../../components/ui/SearchInput';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { ImmersiveMedicineCards } from '../immersive';
 import {
   defaultProviders,
   searchExternal,
@@ -60,6 +62,7 @@ export function ExternalSearchPanel({
   const [details, setDetails] = useState<Record<string, MedicineDetails>>({});
   const [detailError, setDetailError] = useState<Record<string, string>>({});
   const [openId, setOpenId] = useState<string | null>(null);
+  const [immersive, setImmersive] = useState<MedicineSearchResult | null>(null);
 
   const runSearch = async () => {
     const q = query.trim();
@@ -108,11 +111,12 @@ export function ExternalSearchPanel({
         <p className="type-body max-w-2xl text-text-secondary-strong">{t('external.intro')}</p>
       </div>
 
-      <Alert variant="warning" title="United States references — not your Moroccan product">
+      <Alert variant="info" title="France (BDPM) first — not Moroccan registration">
         <p>
-          External results describe US-market products and US terminology (for example, paracetamol
-          is “acetaminophen” in the US). They are unverified for the product in your hand, give no
-          dosage advice, and do not replace the packaging, leaflet, pharmacist or doctor.
+          French results come from the Base de données publique des médicaments (ANSM) and describe
+          products authorised in France; US results describe US-market products. Neither proves
+          Moroccan registration or that the record matches the box in your hand. No dosage advice —
+          always check the packaging, leaflet and pharmacist.
         </p>
       </Alert>
 
@@ -233,7 +237,11 @@ export function ExternalSearchPanel({
                         <Card className="h-full space-y-3">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="info">{result.providerName}</Badge>
-                            <Badge variant="neutral">{t('external.usContext')}</Badge>
+                            <Badge variant="neutral">
+                              {result.countryContext === 'France'
+                                ? t('external.franceContext')
+                                : t('external.usContext')}
+                            </Badge>
                             <Badge variant="warning">{t('external.unverified')}</Badge>
                           </div>
                           <p className="type-h3 break-words">{result.brandName}</p>
@@ -282,6 +290,13 @@ export function ExternalSearchPanel({
                             >
                               {isOpen ? t('external.hideDetails') : t('external.details')}
                             </Button>
+                            <Button
+                              size="sm"
+                              icon={<Layers aria-hidden="true" className="h-4 w-4" />}
+                              onClick={() => setImmersive(result)}
+                            >
+                              {t('external.immersive')}
+                            </Button>
                             <a
                               href={result.sourceUrl}
                               target="_blank"
@@ -294,11 +309,15 @@ export function ExternalSearchPanel({
                           </div>
                           {isOpen ? (
                             <div className="space-y-3 border-t border-border pt-3">
-                              <Alert variant="warning" title="US-context reference — unverified">
+                              <Alert
+                                variant="warning"
+                                title={`${result.countryContext} reference — unverified`}
+                              >
                                 <p>
-                                  This describes a United States reference record, not your Moroccan
-                                  product. Confirm everything against your packaging and ask a
-                                  pharmacist. No dosage advice is given.
+                                  This describes a {result.countryContext} reference record, not
+                                  proof of Moroccan registration or of identity with your box.
+                                  Confirm everything against your packaging and ask a pharmacist. No
+                                  dosage advice is given.
                                 </p>
                               </Alert>
                               {detailError[result.id] ? (
@@ -371,11 +390,34 @@ export function ExternalSearchPanel({
           <p>{NLM_ATTRIBUTION}</p>
           <p>{OPENFDA_DISCLAIMER}</p>
           <p>
-            DailyMed and RxNorm data: U.S. National Library of Medicine. Morocco: AMMPS official
-            database is linked for manual checking only — no public API, no scraping.
+            France: Base de données publique des médicaments (BDPM), ANSM/HAS/Assurance Maladie,
+            Licence Ouverte — source and data dates are shown with each record; reuse confers no
+            official endorsement. DailyMed and RxNorm data: U.S. National Library of Medicine.
+            Morocco: AMMPS official database is linked for manual checking only — no public API, no
+            scraping.
           </p>
         </div>
       </details>
+      {immersive ? (
+        <ImmersiveMedicineCards
+          medicine={{
+            brandName: immersive.brandName,
+            genericName: immersive.genericName || undefined,
+            manufacturer: immersive.manufacturer || undefined,
+            form: immersive.form || undefined,
+            strength: immersive.strength,
+            activeIngredients: immersive.activeIngredients,
+            presentationLabel: immersive.description,
+            description: immersive.description,
+            barcode: immersive.barcode,
+            sourceName: immersive.sourceName,
+            sourceUrl: immersive.sourceUrl,
+            verificationStatus: immersive.verificationStatus,
+            countryContext: immersive.countryContext,
+          }}
+          onClose={() => setImmersive(null)}
+        />
+      ) : null}
     </section>
   );
 }
